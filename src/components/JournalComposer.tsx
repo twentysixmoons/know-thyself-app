@@ -1,11 +1,30 @@
 import { Cloud, Pencil, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TextareaHTMLAttributes } from "react";
 import { astroFor, useZodiac } from "@/lib/astro";
 import { useI18n } from "@/lib/i18n";
 import { AstroLine } from "@/components/AstroLine";
 import { DREAM_TYPES, deleteJournal, dreamShade, saveJournal, type DreamType, type JournalEntry, type JournalKind } from "@/lib/journal";
 
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+/** A textarea that grows downward as the user types (height = content), so
+ *  the text never scrolls inside the box — the page scrolls instead. */
+function AutoTextarea({ className = "", value, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const cs = getComputedStyle(el);
+    const borders = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    // scrollHeight excludes the border box, so add it back for a clip-free fit.
+    el.style.height = `${el.scrollHeight + borders}px`;
+  }, [value]);
+  return (
+    <textarea ref={ref} value={value} className={`${className} resize-none overflow-hidden`} {...rest} />
+  );
+}
+
 async function shrink(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -146,7 +165,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
             <>
               <div className="paper-card flex flex-col gap-5 p-5">
                 <label className="field"><span>{t.jWrite}</span>
-                  <textarea className="input min-h-40" rows={6} maxLength={5000} value={text} placeholder={t.jWritePh}
+                  <AutoTextarea className="input" style={{ minHeight: "10rem" }} maxLength={5000} value={text} placeholder={t.jWritePh}
                     onChange={(e) => { setText(e.target.value); setError(""); }} aria-invalid={!!error} />
                   {error && <span role="alert" className="text-destructive">{error}</span>}
                 </label>
@@ -172,7 +191,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
           ) : (
             <div className="paper-card flex flex-col gap-5 p-5">
               <label className="field"><span>{t.jDreamWrite}</span>
-                <textarea className="input min-h-40" rows={6} maxLength={5000} value={text} placeholder={t.jDreamWritePh}
+                <AutoTextarea className="input" style={{ minHeight: "10rem" }} maxLength={5000} value={text} placeholder={t.jDreamWritePh}
                   onChange={(e) => { setText(e.target.value); setError(""); }} />
               </label>
               <fieldset className="field">
