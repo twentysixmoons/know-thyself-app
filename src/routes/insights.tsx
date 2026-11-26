@@ -128,19 +128,19 @@ function Insights() {
             <h2 id="mn" className="sr-only">{t.moon}</h2>
             <MoonGlyph illumination={a.illumination} waxing={a.waxing} size={48} />
           </div>
-          <div className="flex flex-col items-center justify-center border-l border-ink/10">
+          <div className="flex flex-col items-center justify-center">
             <h2 id="sn" className="sr-only">{t.sun}</h2>
             <SunGlyph eclipse={a.solarEclipse} size={48} />
           </div>
 
           <p className="mt-2 flex flex-col items-center justify-center text-sm font-semibold"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.moonSign]}</span>{t.signs[a.moonSign]}</p>
-          <p className="mt-2 flex flex-col items-center justify-center border-l border-ink/10 text-sm font-semibold"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.sunSign]}</span>{t.signs[a.sunSign]}</p>
+          <p className="mt-2 flex flex-col items-center justify-center text-sm font-semibold"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.sunSign]}</span>{t.signs[a.sunSign]}</p>
 
           <p className="mt-1 flex items-center justify-center text-xs">{t.phases[a.phase]}</p>
-          <p className="mt-1 flex items-center justify-center border-l border-ink/10 text-xs">{a.solarEclipse ? t.eclipse : t.sun}</p>
+          <p className="mt-1 flex items-center justify-center text-xs">{a.solarEclipse ? t.eclipse : t.sun}</p>
 
           <p className="mt-1 flex items-center justify-center text-[0.65rem] sm:text-[0.75rem] text-ink-muted">{t.moonTarget[m.target]} {mDays === 0 ? t.moonTonight : t.moonInDays(mDays)}</p>
-          <p className="mt-1 flex items-center justify-center border-l border-ink/10 text-[0.65rem] sm:text-[0.75rem] text-ink-muted">{sunNext.days < 0.5 ? t.sunToday : t.sunIn(t.signs[sunNext.sign], Math.max(1, sunDays))}</p>
+          <p className="mt-1 flex items-center justify-center text-[0.65rem] sm:text-[0.75rem] text-ink-muted">{sunNext.days < 0.5 ? t.sunToday : t.sunIn(t.signs[sunNext.sign], Math.max(1, sunDays))}</p>
         </div>
       </section>
 
