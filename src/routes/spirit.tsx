@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { showStatus } from "@/lib/status";
 import { useJournal, saveJournal, deleteEntries, type JournalEntry } from "@/lib/journal";
@@ -27,39 +27,32 @@ function Spirit() {
   const { t, locale } = useI18n();
   const list = useJournal();
   const [editing, setEditing] = useState<JournalEntry | null>(null);
-  
-
-  /** Deep link: /spirit#<entry id> (from the Insights page) opens that dream for editing. */
-  const hash = useRouterState({ select: (s) => s.location.hash });
-  /** Deep link: /spirit#<entry id> opens dreams in the composer and practice
-   *  entries in the practices card. */
-  useEffect(() => {
-    if (!hash) return;
-    const found = list.find((x) => x.id === hash);
-    if (!found) return;
-    if (found.kind === "dream") setEditing(found);
-    else if (found.kind === "practice") { setEditingPractice(found); setPracticeDraft(found.practices ?? []); setPracticeDate(found.date); }
-  }, [hash, list]);
-
-  const sorted = [...list].filter((j) => j.kind === "dream" || j.kind === "practice").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   const [practiceDraft, setPracticeDraft] = useState<Practice[]>([]);
   const [practiceNote, setPracticeNote] = useState("");
   const [practiceDate, setPracticeDate] = useState(new Date().toISOString().slice(0, 10));
   const [practiceDateOpen, setPracticeDateOpen] = useState(false);
   const [editingPractice, setEditingPractice] = useState<JournalEntry | null>(null);
   const [practiceError, setPracticeError] = useState("");
+  // Set when a save just cleared the card, so the date pre-fill below doesn't
+  // immediately refill it with the entry that was just saved.
+  const skipPrefill = useRef(false);
+
+  const sorted = [...list].filter((j) => j.kind === "dream" || j.kind === "practice").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
   // The chips pre-fill with the practices already recorded for the chosen date
   // (unless a specific entry is being edited via a deep link).
   useEffect(() => {
     if (editingPractice) return;
+    if (skipPrefill.current) { skipPrefill.current = false; return; }
     const sameDate = list.filter((j) => j.kind === "practice" && j.date === practiceDate);
     const merged = [...new Set(sameDate.flatMap((j) => j.practices ?? []))];
     setPracticeDraft(merged);
     setPracticeNote(sameDate[0]?.text ?? "");
   }, [practiceDate, list]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Deep link: /spirit#<entry id> opens dreams in the composer and practice
-   *  entries in the practices card. */
+  /** Deep link: /spirit#<entry id> (from the Insights page) opens dreams in the
+   *  composer and practice entries in the practices card. */
+  const hash = useRouterState({ select: (s) => s.location.hash });
   useEffect(() => {
     if (!hash) return;
     const found = list.find((x) => x.id === hash);
@@ -115,6 +108,7 @@ function Spirit() {
             const existing = sameDate[0];
             saveJournal({ id: editingPractice?.id ?? existing?.id, date: practiceDate, kind: "practice", text: practiceNote.trim(), gratitude: [], moods: [], practices: practiceDraft });
             deleteEntries(sameDate.filter((j) => j.id !== (editingPractice?.id ?? existing?.id)).map((j) => j.id));
+            skipPrefill.current = true;
             setEditingPractice(null); setPracticeDraft([]); setPracticeNote("");
             setPracticeDate(new Date().toISOString().slice(0, 10));
             setPracticeError("");
