@@ -132,7 +132,7 @@ function Insights() {
           </div>
           <div className="border-l border-ink/10 pl-2 sm:pl-6">
             <h2 id="sn" className="sr-only">{t.sun}</h2>
-            <div className="flex justify-center"><SunGlyph eclipse={a.solarEclipse} /></div>
+            <div className="flex justify-center"><SunGlyph eclipse={a.solarEclipse} size={48} /></div>
             <p className="mt-2 text-sm font-semibold"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.sunSign]}</span>{t.signs[a.sunSign]}</p>
             <p className="mt-1 text-xs">{a.solarEclipse ? t.eclipse : t.sun}</p>
             <p className="mt-1 text-[0.65rem] sm:text-[0.75rem] text-ink-muted">{sunNext.days < 0.5 ? t.sunToday : t.sunIn(t.signs[sunNext.sign], Math.max(1, sunDays))}</p>
