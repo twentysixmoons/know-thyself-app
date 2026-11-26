@@ -279,11 +279,13 @@ html[data-sky="custom"] .sky-band { background: var(--grain), radial-gradient(ci
    across its surface. Sits above the items' background but ignores pointers. */
 .bottom-nav::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(115deg, oklch(1 0 0 / 28%), oklch(1 0 0 / 8%) 28%, transparent 46%, oklch(1 0 0 / 9%) 74%, oklch(1 0 0 / 20%)); pointer-events: none; }
 .bottom-nav-inner { display: flex; width: 100%; }
-.bottom-nav-item { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 999px; color: var(--ink-muted); font-size: 0.68rem; font-weight: 400; transition: background .25s ease, box-shadow .25s ease; }
+.bottom-nav-item { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 999px; color: var(--ink-muted); font-size: 0.68rem; font-weight: 400; -webkit-tap-highlight-color: transparent; /* Instant style swap: a transition here lets iOS WebKit keep the old
+   item's lens painted after the route change (stale attribute repaint). */
+  transform: translateZ(0); }
 .bottom-nav-item .star-float { animation: none; }
 .bottom-nav-item .star-shape { fill: var(--ink-muted); }
-.bottom-nav-item[aria-current="page"] { color: var(--btn-red); background: oklch(1 0 0 / 30%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 60%), 0 6px 14px -8px oklch(0.22 0.04 310 / 45%); }
-.bottom-nav-item[aria-current="page"] .star-shape { fill: var(--btn-red); }
+.bottom-nav-item.nav-active { color: var(--btn-red); background: oklch(1 0 0 / 30%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 60%), 0 6px 14px -8px oklch(0.22 0.04 310 / 45%); }
+.bottom-nav-item.nav-active .star-shape { fill: var(--btn-red); }
 /* Constant clearance so content never hides behind the floating bar (kept
    free of env() for the same oscillation reason as the bar offsets above). */
 body { padding-bottom: 96px; }

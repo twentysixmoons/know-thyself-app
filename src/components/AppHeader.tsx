@@ -173,15 +173,15 @@ export function AppHeader() {
       <nav aria-label={t.mainNav} className="bottom-nav">
         <div className="bottom-nav-inner">
           <Link to="/" activeOptions={{ exact: true }} className="bottom-nav-item"
-            activeProps={{ "aria-current": "page" }}>
+            activeProps={{ "aria-current": "page", className: "nav-active" }}>
             <Notebook className="size-5" aria-hidden="true" />
             <span>{t.navJournal}</span>
           </Link>
-          <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
+          <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
             <EightStar size={22} />
             <span>{t.patternsTitle}</span>
           </Link>
-          <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
+          <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
             <BookOpen className="size-5" aria-hidden="true" />
             <span>{t.navEntries}</span>
           </Link>
