@@ -172,9 +172,9 @@ function Diary() {
 
                   {j.kind === "dream" ? (
                     <p className="mt-2 flex flex-wrap gap-1">
-                      <span className="tag">{t.jDreamTag}</span>
+                      <span className="chip chip-sm chip-neutral">{t.jDreamTag}</span>
                       {j.dreamTypes?.map((d) => <span key={d} className="chip chip-sm" style={{ background: dreamShade(DREAM_TYPES.indexOf(d)), color: "var(--paper-light)", borderColor: "transparent" }}>{t.dreamTypes[d]}</span>)}
-                      {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="tag">{s}</span>)}
+                      {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="chip chip-sm chip-neutral">{s}</span>)}
                     </p>
                   ) : isGratitude ? (
                     <ol className="mt-2 list-decimal space-y-1 pl-6">{j.gratitude.filter((g) => g.trim()).map((g, i) => <li key={i}>{g}</li>)}</ol>

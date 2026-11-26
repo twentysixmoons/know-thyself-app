@@ -23,7 +23,7 @@ export function JournalCard({ j, onStatus, editTo = "/diary", icon }: { j: Journ
       <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-ink-muted">
         <time dateTime={j.date}>{d.toLocaleDateString(locale, { dateStyle: "medium" })}</time>
         <AstroLine date={d} />
-        {dream && <span className="tag">{t.jDreamTag}</span>}
+        {dream && <span className="chip chip-sm chip-neutral">{t.jDreamTag}</span>}
       </p>
 
       {isGratitude && (
@@ -42,7 +42,7 @@ export function JournalCard({ j, onStatus, editTo = "/diary", icon }: { j: Journ
       {dream && (j.dreamTypes?.length || j.symbols?.some((s) => s.trim())) ? (
         <p className="mt-2 flex flex-wrap gap-1">
           {j.dreamTypes?.map((d) => <span key={d} className="chip chip-sm" style={{ background: dreamShade(DREAM_TYPES.indexOf(d)), color: "var(--paper-light)", borderColor: "transparent" }}>{t.dreamTypes[d]}</span>)}
-          {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="tag">{s}</span>)}
+          {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="chip chip-sm chip-neutral">{s}</span>)}
         </p>
       ) : null}
 

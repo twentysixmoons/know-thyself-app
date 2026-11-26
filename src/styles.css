@@ -321,6 +321,9 @@ main > .sky-band { margin-bottom: -96px; padding-bottom: 96px; }
 /* Chip sizing variants: large on creation cards, small on saved-entry cards. */
 .chip-lg { font-family: var(--font-display); font-size: 0.6rem; padding: 0.3rem 0.6rem; min-height: 0; border-width: 1.5px; }
 .chip-sm { font-family: var(--font-display); font-size: 0.5rem; padding: 0.14rem 0.45rem; min-height: 0; line-height: 1.4; }
+/* Neutral saved-entry chip (factors, dream symbols, the Dream label): the
+   chip-sm size with the old .tag's soft gray fill. */
+.chip-neutral { background: oklch(0.91 0.008 85); color: var(--ink); border-color: transparent; }
 /* small enough on touch too */
 .body-map-frame { width: min(100% - 2rem, 200px); margin-inline: auto; padding: 0.75rem; border: 1px dashed var(--color-border); border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; padding: 1rem 1.25rem; background: color-mix(in oklab, var(--paper-light) 35%, transparent); touch-action: none; overscroll-behavior: contain; }
 /* Roomier silhouette on wider screens where scrolling isn't a fight. */

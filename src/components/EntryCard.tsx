@@ -19,7 +19,7 @@ export function EntryCard({ e, onEdit, onStatus, icon }: { e: Entry; onEdit?: ()
           <AstroLine date={d} />
         </p>
         <p className="mt-1">{e.notes}</p>
-        {e.factors.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{e.factors.map((f) => <span key={f} className="tag">{t.factorNames[f]}</span>)}</p>}
+        {e.factors.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{e.factors.map((f) => <span key={f} className="chip chip-sm chip-neutral">{t.factorNames[f]}</span>)}</p>}
         <p className="mt-4 flex gap-4 text-sm text-ink-muted">
           {onEdit && <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={onEdit}>{t.edit}</button>}
           <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={() => setConfirming(true)}>{t.del}</button>

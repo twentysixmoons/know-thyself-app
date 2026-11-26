@@ -123,12 +123,9 @@ Insights → Entries → New Entry** (New Entry opens the diary-chooser sheet).
   `--btn-red`, sky theme variables, and the signature shape
   (`--card-radius: 0.25rem 1.6rem 1.6rem 0.4rem` — square-ish left, rounded
   right; `--btn-radius` for buttons; inputs/dialogs follow).
-- Utility classes: `.paper-card`, `.btn-primary/ghost/subtle`, `.tag`
-  (neutral chips; mood chips override the background per mood), `.chip`
-  with `.chip-lg` (creation cards, large outlined Unbounded chips that
-  invert to their shade color when selected) and `.chip-sm` (saved-entry /
-  stat chips, small filled Unbounded chips in deepened tints), `.input`,
-  `.field`, `.sugg-card` (suggestion accent), `.intensity-*`,
+- Utility classes: `.paper-card`, `.btn-primary/ghost/subtle`, `.chip` with
+  `.chip-neutral` (the soft-gray fill for neutral chips like factors and
+  dream symbols), `.chip-lg`/`.chip-sm` variants, `.input`, `.field`, `.sugg-card` (suggestion accent), `.intensity-*`,
   `.confirm-banner/.confirm-warning`, `.nav-*`, `.sky-band`.
 - The `.sky-band` bg-pan animation (cover + desktop navigation): the
   sky's color gradient drifts slowly side-to-side (45s ease-in-out
