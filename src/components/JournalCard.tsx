@@ -26,36 +26,32 @@ export function JournalCard({ j, onStatus, editTo = "/diary", icon }: { j: Journ
         {dream && <span className="tag">{t.jDreamTag}</span>}
       </p>
 
-      {isGratitude ? (
+      {isGratitude && (
         <ol className="mt-2 list-decimal space-y-1 pl-6">{j.gratitude.filter((g) => g.trim()).map((g, i) => <li key={i}>{g}</li>)}</ol>
-      ) : isPractice ? (
-        j.practices?.length ? (
-          <p className="mt-2 flex flex-wrap gap-1">
-            {j.practices.map((p) => <span key={p} className="chip chip-sm" style={{ background: practiceColor(p), color: "var(--paper-light)", borderColor: "transparent" }}>{t.practiceNames[p] ?? p}</span>)}
-          </p>
-        ) : null
-      ) : isFeelings ? (
-        j.moods.length > 0 && (
-          <p className="mt-2 flex flex-wrap gap-1">
-            {j.moods.map((m) => <span key={m} className="chip chip-sm" style={{ background: MOOD_COLORS[m] ?? MOOD_NEUTRAL, borderColor: "transparent" }}>{t.moods[m] ?? m}</span>)}
-          </p>
-        )
-      ) : dream ? (
-        (j.dreamTypes?.length || j.symbols?.some((s) => s.trim())) && (
-          <p className="mt-2 flex flex-wrap gap-1">
-            {j.dreamTypes?.map((d) => <span key={d} className="chip chip-sm" style={{ background: dreamShade(DREAM_TYPES.indexOf(d)), color: "var(--paper-light)", borderColor: "transparent" }}>{t.dreamTypes[d]}</span>)}
-            {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="tag">{s}</span>)}
-          </p>
-        )
-      ) : (
-        j.moods.length > 0 && (
-          <p className="mt-2 flex flex-wrap gap-1">
-            {j.moods.map((m) => <span key={m} className="chip chip-sm" style={{ background: MOOD_COLORS[m] ?? MOOD_NEUTRAL, borderColor: "transparent" }}>{t.moods[m] ?? m}</span>)}
-          </p>
-        )
       )}
 
       {j.text && <p className="mt-3 line-clamp-4 whitespace-pre-line">{j.text}</p>}
+
+      {/* Chips come after any text: practice lists, moods, dream types/symbols. */}
+      {isPractice && j.practices?.length ? (
+        <p className="mt-2 flex flex-wrap gap-1">
+          {j.practices.map((p) => <span key={p} className="chip chip-sm" style={{ background: practiceColor(p), color: "var(--paper-light)", borderColor: "transparent" }}>{t.practiceNames[p] ?? p}</span>)}
+        </p>
+      ) : null}
+
+      {dream && (j.dreamTypes?.length || j.symbols?.some((s) => s.trim())) ? (
+        <p className="mt-2 flex flex-wrap gap-1">
+          {j.dreamTypes?.map((d) => <span key={d} className="chip chip-sm" style={{ background: dreamShade(DREAM_TYPES.indexOf(d)), color: "var(--paper-light)", borderColor: "transparent" }}>{t.dreamTypes[d]}</span>)}
+          {j.symbols?.filter((s) => s.trim()).map((s) => <span key={s} className="tag">{s}</span>)}
+        </p>
+      ) : null}
+
+      {!isPractice && !isGratitude && j.moods.length > 0 && (
+        <p className="mt-2 flex flex-wrap gap-1">
+          {j.moods.map((m) => <span key={m} className="chip chip-sm" style={{ background: MOOD_COLORS[m] ?? MOOD_NEUTRAL, borderColor: "transparent" }}>{t.moods[m] ?? m}</span>)}
+        </p>
+      )}
+
       {!dream && !isGratitude && !isPractice && j.gratitude.some((g) => g.trim()) && (
         <div className="mt-3">
           <p className="text-sm text-ink-muted">{t.jGratefulLead}</p>
