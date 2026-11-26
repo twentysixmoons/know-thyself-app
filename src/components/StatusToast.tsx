@@ -25,6 +25,9 @@ export function StatusToast() {
   if (!toast) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center">
+      {/* A blurred scrim washes over the busy page while the confirmation is up;
+          tapping it dismisses the pop-up (the global outside-tap handler too). */}
+      <div aria-hidden="true" className="toast-scrim absolute inset-0 bg-ink/25 backdrop-blur-md backdrop-saturate-150" />
       <div ref={ref} role="status" aria-live="polite"
         className="toast-glass relative rounded-2xl border border-paper/40 px-6 py-5 text-center shadow-xl"
         style={{ width: "min(22rem, calc(100vw - 2rem))" }}>
