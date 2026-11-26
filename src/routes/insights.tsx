@@ -246,39 +246,38 @@ function Insights() {
       </section>
 
       <section aria-labelledby="at" className="paper-card mt-8 p-5">
-        <h2 id="at" className="text-center font-display text-2xl">{t.attention}</h2>
-        <div className="mt-3 flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-center sm:gap-8">
+        <h2 id="at" className="text-center font-display text-2xl">{t.activatedAreas}</h2>
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-ink-muted">{t.activatedHint}</p>
+        {top.length > 0 && (left > 0 || right > 0) && (
+          <p className="mx-auto mt-1 max-w-xl text-center text-sm text-ink-muted">
+            {left > right ? t.sidesNote(t.left, left) : right > left ? t.sidesNote(t.right, right) : t.sidesEven(left)}
+          </p>
+        )}
+        <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-8">
           {/* Left: the colored body map. Right: the ranked bars. */}
-          <div className="shrink-0 text-center">
-            <h3 id="aa" className="font-display text-base">{t.activatedAreas}</h3>
-            <p className="mx-auto mt-1 max-w-[13rem] text-xs text-ink-muted">{t.activatedHint}</p>
-            <div className="mx-auto mt-2 w-[180px]">
-              <BodyMap scores={scores} />
-            </div>
+          <div className="w-[180px] shrink-0">
+            <BodyMap scores={scores} />
           </div>
           <div className="w-full max-w-sm">
             {top.length === 0 ? (
-              <div className="text-center">
-                <p className="mt-2 text-ink-muted">{t.bodyEmpty}</p>
-                <Link to="/body" className="btn-primary mt-3 inline-flex">{t.recordBodyEntry}</Link>
-              </div>
+              <p className="text-center text-ink-muted">{t.bodyEmpty}</p>
             ) : (
-              <>
-                {(left > 0 || right > 0) && (
-                  <p className="text-center text-sm text-ink-muted">
-                    {left > right ? t.sidesNote(t.left, left) : right > left ? t.sidesNote(t.right, right) : t.sidesEven(left)}
-                  </p>
-                )}
-                <div className="mt-3 space-y-3">{top.map(([r]) => <Bar key={r} label={`${t.regions[r]} · ${t.notesCount(painCount(r))}`} value={painCount(r)} max={Math.max(...top.map(([x]) => painCount(x)))} />)}</div>
-                <p className="mt-3 flex flex-wrap justify-center gap-2 text-sm text-ink-muted">
-                  <Link to="/body" className="underline underline-offset-2 hover:text-ink">{t.addNewBody}</Link>
-                  {` ${t.orSeparator} `}
-                  <Link to="/log" search={{ filter: "body" }} className="underline underline-offset-2 hover:text-ink">{t.viewBodyEntries}</Link>
-                </p>
-              </>
+              <div className="space-y-3">{top.map(([r]) => <Bar key={r} label={`${t.regions[r]} · ${t.notesCount(painCount(r))}`} value={painCount(r)} max={Math.max(...top.map(([x]) => painCount(x)))} />)}</div>
             )}
           </div>
         </div>
+        {/* Links sit at the very bottom, below the body and the chart. */}
+        <p className="mt-4 flex flex-wrap justify-center gap-2 text-sm text-ink-muted">
+          {top.length === 0 ? (
+            <Link to="/body" className="btn-primary inline-flex">{t.recordBodyEntry}</Link>
+          ) : (
+            <>
+              <Link to="/body" className="underline underline-offset-2 hover:text-ink">{t.addNewBody}</Link>
+              {` ${t.orSeparator} `}
+              <Link to="/log" search={{ filter: "body" }} className="underline underline-offset-2 hover:text-ink">{t.viewBodyEntries}</Link>
+            </>
+          )}
+        </p>
       </section>
     </div>
   );
