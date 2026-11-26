@@ -124,7 +124,6 @@ function Insights() {
             <h2 id="mn" className="font-display text-base sm:text-2xl">{t.moonNames[a.phase]}</h2>
             <div className="mt-2 flex justify-center sm:mt-3"><MoonGlyph illumination={a.illumination} waxing={a.waxing} size={40} /></div>
             <p className="mt-1 text-sm sm:mt-2 sm:text-lg"><span aria-hidden="true" className="zodiac-glyph">{SIGN_GLYPH[a.moonSign]}</span> {t.signs[a.moonSign]}</p>
-            <p className="mt-1 hidden sm:mt-3 sm:block sm:text-lg">{t.sugg[`moon_${a.phase}`]?.("")}</p>
             <p className="mt-1 text-ink-muted text-xs sm:mt-2 sm:text-sm">{t.moonTarget[m.target]} {mDays === 0 ? t.moonTonight : t.moonInDays(mDays)}</p>
           </div>
           <div className="border-l border-ink/10 pl-2 sm:pl-6">
