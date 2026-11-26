@@ -1,0 +1,1 @@
+import{t as e}from"./cover-Dx2_qJ1w.js";var t=e;export{t as component};
