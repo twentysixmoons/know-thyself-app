@@ -31,7 +31,7 @@
 
 @theme inline {
   --font-display: "Unbounded", system-ui, sans-serif;
-  --font-sans: "Lora", Georgia, serif;
+  --font-sans: "Unbounded", system-ui, sans-serif;
   --color-paper: var(--paper);
   --color-paper-light: var(--paper-light);
   --color-ink: var(--ink);
