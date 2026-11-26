@@ -44,7 +44,14 @@ function Log() {
       ...journal.filter((j) => j.kind !== "dream" && j.kind !== "practice").map((j) => ({ diary: "mind" as const, createdAt: j.createdAt, mind: j })),
       ...journal.filter((j) => j.kind === "dream" || j.kind === "practice").map((j) => ({ diary: "dream" as const, createdAt: j.createdAt, mind: j })),
     ];
-    return all.sort((a, b) => (newestFirst ? b.createdAt - a.createdAt : a.createdAt - b.createdAt));
+    // Order by the entry's own date first, then by creation time — backdated
+    // or future-dated notes always sit with their day, not when they were typed.
+    const dateOf = (r: Row) => r.body?.date ?? r.mind!.date;
+    return all.sort((a, b) => {
+      const byDate = dateOf(a).localeCompare(dateOf(b));
+      if (byDate !== 0) return newestFirst ? -byDate : byDate;
+      return newestFirst ? b.createdAt - a.createdAt : a.createdAt - b.createdAt;
+    });
   }, [bodyEntries, journal, newestFirst]);
 
   const toggle = (f: Diary) => setSelected((s) => { const n = new Set(s); if (n.has(f)) n.delete(f); else n.add(f); return n; });
