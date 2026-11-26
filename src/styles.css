@@ -138,17 +138,56 @@
   html { font-size: 112.5%; }
   body {
     background-color: var(--paper);
-    background-image: var(--grain), radial-gradient(ellipse at 20% 0%, oklch(0.93 0.05 120 / 50%), transparent 60%), radial-gradient(ellipse at 90% 100%, oklch(0.92 0.04 60 / 60%), transparent 55%);
+    background-image: var(--grain), linear-gradient(160deg, var(--ink), oklch(0.3 0.09 310));
     background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.55;
   }
+  /* The chosen sky theme is the app-wide background: every page carries the
+     cover's sky colors (cosmic by default), with the grain over the gradient. */
+  html[data-sky="prism"] body {
+    background-image: var(--grain), linear-gradient(135deg, oklch(0.32 0.12 300), oklch(0.36 0.1 250), oklch(0.38 0.09 190), oklch(0.4 0.1 150), oklch(0.42 0.11 70), oklch(0.38 0.13 25));
+  }
+  html[data-sky="chakra"] body {
+    background-image: var(--grain), linear-gradient(160deg, oklch(0.38 0.14 25), oklch(0.42 0.13 50), oklch(0.45 0.11 85), oklch(0.42 0.12 150), oklch(0.42 0.1 220), oklch(0.32 0.12 270), oklch(0.32 0.13 305));
+  }
+  html[data-sky="custom"] body {
+    background-image: var(--grain), linear-gradient(160deg, var(--sky-custom-start, oklch(0.22 0.05 310)), var(--sky-custom-end, oklch(0.42 0.1 150)));
+  }
+  /* The background gradient drifts with the same bg-pan as the cover sky. */
+  body {
+    background-size: 220px 220px, 200% 200%;
+    animation: sky-pan-body 45s ease-in-out infinite alternate;
+  }
+  @keyframes sky-pan-body {
+    from { background-position: 0 0, 0% 50%; }
+    to { background-position: 0 0, 100% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) { body { animation: none; } }
+  /* iOS crops & janks fixed backgrounds — let them scroll with the page there. */
+  @media (pointer: coarse) { body { background-attachment: scroll; } }
+  :focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--font-display); }
   /* iOS crops & janks fixed backgrounds — let them scroll with the page there. */
   @media (pointer: coarse) { body { background-attachment: scroll; } }
   :focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 2px; }
   h1, h2, h3 { font-family: var(--font-display); }
 }
+/* On the dark sky background, free-standing titles and muted text flip to
+   paper tones; everything inside cards keeps its ink. Unlayered so these win
+   over Tailwind's text-ink utilities. */
+main :is(h1, h2, h3), main .text-ink { color: var(--paper-light); }
+main .paper-card :is(h1, h2, h3), main .paper-card .text-ink { color: var(--ink); }
+main .text-ink-muted { color: oklch(0.945 0.025 85 / 72%); }
+main .paper-card .text-ink-muted { color: var(--ink-muted); }
+main .text-ink-muted:hover { color: oklch(0.99 0.01 88); }
+main .paper-card a:hover, main .paper-card .text-ink-muted:hover { color: var(--ink); }
+/* Subtle buttons sitting directly on the sky (e.g. the Entries filters). */
+main .btn-subtle { color: oklch(0.945 0.025 85 / 78%); border-color: oklch(0.945 0.025 85 / 35%); }
+main .btn-subtle:hover, main .btn-subtle:focus-visible { background: oklch(0.945 0.025 85 / 12%); border-color: oklch(0.945 0.025 85 / 55%); }
+main .paper-card .btn-subtle { color: oklch(0.45 0.04 280); border-color: oklch(0.55 0.02 280 / 35%); }
+main .paper-card .btn-subtle:hover, main .paper-card .btn-subtle:focus-visible { background: oklch(0.55 0.02 280 / 8%); border-color: oklch(0.55 0.02 280 / 55%); }
 /* The nav bar sits in flow above main; a flex body lets main (and its sky)
    fill exactly the remaining viewport so pages never need a filler scroll.
    scrollbar-gutter stays reserved on every page so the fixed bottom nav is
@@ -327,6 +366,11 @@ input[type="file"].input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
 .print-table th { font-weight: 700; }
 @media print {
   .no-print, .sky-band, .skip-link, .bottom-nav { display: none !important; }
+  /* The dark-sky page background and its flipped paper-toned text must print
+     as plain black-on-white like the cards do. */
+  body { background-image: none !important; animation: none !important; }
+  main :is(h1, h2, h3), main .text-ink, main .text-ink-muted { color: var(--ink) !important; }
+  main .btn-subtle { color: oklch(0.45 0.04 280) !important; border-color: oklch(0.55 0.02 280 / 35%) !important; }
   /* Diary-entries printout: text only, one compact entry after another. */
   .print-sheet { max-width: none; padding: 0; }
   .print-log { margin: 0; }
