@@ -1,0 +1,211 @@
+<!doctype html>
+<!--
+  Know Thyself — style guide (dev reference, not part of the app build).
+  View it with the dev server:  http://localhost:8080/style-guide.html
+  It loads the real src/styles.css and the real color helpers from src/lib,
+  so everything here is exactly what the app renders.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Know Thyself — Style Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Unbounded:wght@300;400;500;600;700&display=swap" />
+  <script type="module">
+    import "/src/styles.css";
+    import { MOOD_COLORS, dreamShade, DREAM_TYPES } from "/src/lib/journal.ts";
+    import { PRACTICES, practiceColor } from "/src/lib/practices.ts";
+
+    const swatches = (names, colors, dark) => {
+      const wrap = document.createElement("div");
+      wrap.className = "sg-swatches";
+      for (const n of names) {
+        const c = typeof colors === "function" ? colors(n) : colors[n];
+        const cell = document.createElement("figure");
+        cell.className = "sg-swatch";
+        cell.innerHTML = `<span class="sg-chip-color" style="background:${c}"></span>
+          <figcaption>${n}<br /><small>${c}</small></figcaption>`;
+        if (dark) cell.querySelector(".sg-chip-color").style.boxShadow = "inset 0 0 0 1px oklch(0.22 0.04 310 / 25%)";
+        wrap.appendChild(cell);
+      }
+      return wrap;
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("mood-swatches").replaceChildren(
+        swatches(Object.keys(MOOD_COLORS), MOOD_COLORS, true));
+      document.getElementById("practice-swatches").replaceChildren(
+        swatches(PRACTICES, practiceColor, true));
+      document.getElementById("dream-swatches").replaceChildren(
+        swatches(DREAM_TYPES, (d) => dreamShade(DREAM_TYPES.indexOf(d)), true));
+    });
+  </script>
+  <style>
+    /* Guide-only layout chrome (does not touch app styles). */
+    body { padding: 2rem 1rem 4rem; }
+    .sg-page { max-width: 60rem; margin: 0 auto; display: grid; gap: 2.5rem; }
+    .sg-section { display: grid; gap: 1rem; }
+    .sg-section > h2 { border-bottom: 1px solid oklch(0.22 0.04 310 / 15%); padding-bottom: 0.4rem; }
+    .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+    .sg-col { display: grid; gap: 0.75rem; }
+    .sg-note { font-size: 0.85rem; opacity: 0.75; }
+    .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.75rem; }
+    .sg-swatch { margin: 0; display: grid; gap: 0.3rem; font-size: 0.75rem; text-align: center; }
+    .sg-swatch small { opacity: 0.65; word-break: break-all; }
+    .sg-chip-color { display: block; height: 3rem; border-radius: 0.75rem; }
+    .sg-token { font-family: ui-monospace, monospace; font-size: 0.75rem; background: oklch(0.91 0.025 85); border-radius: 0.5rem; padding: 0.1rem 0.45rem; }
+    .sg-sky { border-radius: 1rem; height: 4.5rem; display: flex; align-items: center; justify-content: center; }
+    .sg-sky-cosmic { background: linear-gradient(160deg, oklch(0.2 0.06 20), oklch(0.22 0.07 300)); color: oklch(0.945 0.025 85); }
+    .sg-sky-prism { background: linear-gradient(135deg, oklch(0.32 0.12 300), oklch(0.36 0.1 250), oklch(0.38 0.09 190), oklch(0.4 0.1 150)); color: oklch(0.945 0.025 85); }
+    .sg-sky-chakra { background: linear-gradient(160deg, oklch(0.38 0.14 25), oklch(0.45 0.11 85), oklch(0.42 0.12 150), oklch(0.32 0.13 305)); color: oklch(0.945 0.025 85); }
+    .sg-sky-custom { background: linear-gradient(160deg, oklch(0.22 0.05 310), oklch(0.42 0.1 150)); color: oklch(0.945 0.025 85); }
+  </style>
+</head>
+<body>
+  <main class="sg-page">
+    <header class="sg-section">
+      <h1 style="font-size: 2.5rem">Know Thyself — Style Guide</h1>
+      <p class="text-ink-muted text-lg">Every font, color, button, card and chip the app uses, rendered with the real <span class="sg-token">src/styles.css</span>. The dynamic swatches below are generated from the actual color helpers in <span class="sg-token">src/lib</span>, so they can never drift from the code.</p>
+    </header>
+
+    <section class="sg-section" id="typography">
+      <h2 class="font-display text-3xl">Typography</h2>
+      <p class="sg-note">Display: <span class="sg-token">"Unbounded"</span> — every heading (<span class="sg-token">h1–h3</span>), chips and logo. Body: <span class="sg-token">"Lora"</span>, a serif — all running text. Base size <span class="sg-token">html { font-size: 112.5% }</span> (18px), line-height 1.55.</p>
+      <div class="sg-col">
+        <h1 style="font-size: 3rem">Heading 1 — 3rem / sm:5rem</h1>
+        <h2 style="font-size: 1.875rem">Heading 2 — 1.875rem (text-3xl)</h2>
+        <h3 class="text-2xl">Heading 3 — text-2xl (1.5rem)</h3>
+        <p class="text-lg">Body large (text-lg) — intros and card leads in Lora.</p>
+        <p>Body regular — notes, reflections, dream text.</p>
+        <p class="text-sm text-ink-muted">Small muted (text-sm text-ink-muted) — dates, astro lines, hints.</p>
+        <p><span aria-hidden="true" class="zodiac-glyph">♈︎ ♉︎ ♊︎ ♋︎ ♌︎ ♍︎ ♎︎ ♏︎ ♐︎ ♑︎ ♒︎ ♓︎</span> — zodiac glyphs use <span class="sg-token">.zodiac-glyph</span> (Segoe UI Symbol / Noto Sans Symbols, text-style emoji).</p>
+      </div>
+    </section>
+
+    <section class="sg-section" id="colors">
+      <h2 class="font-display text-3xl">Core colors</h2>
+      <p class="sg-note">All app colors are oklch, defined in <span class="sg-token">:root</span> of styles.css.</p>
+      <div class="sg-swatches">
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--paper)"></span><figcaption>--paper<small>page background</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--paper-light); box-shadow: inset 0 0 0 1px oklch(0.22 0.04 310 / 25%)"></span><figcaption>--paper-light<small>cards, chips</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--ink)"></span><figcaption>--ink<small>text</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--ink-soft)"></span><figcaption>--ink-soft</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--ink-muted)"></span><figcaption>--ink-muted<small>secondary text</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--moss)"></span><figcaption>--moss<small>gentle accents</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--moss-deep)"></span><figcaption>--moss-deep<small>primary, dots</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--sun)"></span><figcaption>--sun<small>warnings, star</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--rose)"></span><figcaption>--rose<small>doctor-level</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--btn-orange)"></span><figcaption>--btn-orange<small>primary buttons</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--btn-red)"></span><figcaption>--btn-red<small>buttons, active nav</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--muted)"></span><figcaption>--muted<small>hover fills</small></figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--destructive)"></span><figcaption>--destructive</figcaption></figure>
+      </div>
+      <h3 class="font-display text-xl">Chakra colors</h3>
+      <div class="sg-swatches">
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-crown)"></span><figcaption>--chakra-crown</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-throat)"></span><figcaption>--chakra-throat</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-heart)"></span><figcaption>--chakra-heart</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-solar)"></span><figcaption>--chakra-solar</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-sacral)"></span><figcaption>--chakra-sacral</figcaption></figure>
+        <figure class="sg-swatch"><span class="sg-chip-color" style="background:var(--chakra-root)"></span><figcaption>--chakra-root</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="sg-section" id="category-colors">
+      <h2 class="font-display text-3xl">Category colors (generated from src/lib)</h2>
+      <h3 class="font-display text-xl">Moods — <span class="sg-token">MOOD_COLORS</span> (journal.ts)</h3>
+      <div id="mood-swatches"></div>
+      <h3 class="font-display text-xl">Spiritual practices — <span class="sg-token">practiceColor</span> (practices.ts), interpolating #351969 → #691954</h3>
+      <div id="practice-swatches"></div>
+      <h3 class="font-display text-xl">Dream types — <span class="sg-token">dreamShade</span> (journal.ts), cyan → deep blue</h3>
+      <div id="dream-swatches"></div>
+    </section>
+
+    <section class="sg-section" id="buttons">
+      <h2 class="font-display text-3xl">Buttons</h2>
+      <p class="sg-note">All share the signature radius <span class="sg-token">--btn-radius: 0.25rem 1.1rem 1.1rem 0.25rem</span> (square-ish left, rounded right).</p>
+      <div class="sg-row">
+        <button type="button" class="btn-primary" style="min-height: 52px">btn-primary</button>
+        <button type="button" class="btn-ghost">btn-ghost</button>
+        <button type="button" class="btn-subtle">btn-subtle</button>
+        <button type="button" class="btn-subtle" style="background: color-mix(in oklab, var(--btn-orange) 12%, transparent)">btn-subtle · selected filter</button>
+        <button type="button" class="btn-primary" disabled style="opacity: .5">disabled</button>
+      </div>
+      <div class="sg-row">
+        <button type="button" class="btn-ghost">✕ inside a dialog</button>
+        <button type="button" class="btn-ghost" style="min-height:44px; min-width:44px">↩</button>
+      </div>
+    </section>
+
+    <section class="sg-section" id="cards">
+      <h2 class="font-display text-3xl">Cards</h2>
+      <p class="sg-note">Every card uses <span class="sg-token">.paper-card</span>: paper-light background + <span class="sg-token">--card-radius: 0.25rem 1.6rem 1.6rem 0.25rem</span> + a soft ink shadow. Suggestion cards add a level stripe on the left edge.</p>
+      <div class="sg-col" style="max-width: 34rem">
+        <article class="paper-card p-5"><h3 class="font-display text-lg">paper-card</h3><p class="mt-1">The base card — diary entries, stat panels, dialogs.</p></article>
+        <article class="paper-card sugg-card relative p-5 pr-12"><p><strong>sugg-card</strong> — gentle (moss stripe).</p><button class="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted">✕</button></article>
+        <article class="paper-card sugg-card sugg-care p-5"><p><strong>sugg-care</strong> — sun stripe, take-care level.</p></article>
+        <article class="paper-card sugg-card sugg-doctor p-5"><p><strong>sugg-doctor</strong> — rose stripe, bold, see-a-professional level.</p></article>
+        <div class="confirm-warning"><p>confirm-warning — amber inline “delete this entry?” panel.</p></div>
+        <div class="confirm-banner"><p>confirm-banner — green inline success banner.</p></div>
+      </div>
+    </section>
+
+    <section class="sg-section" id="chips">
+      <h2 class="font-display text-3xl">Chips &amp; tags</h2>
+      <p class="sg-note">Chips are fully rounded pills. Creation chips (<span class="sg-token">.chip-lg</span>) are large outlined Unbounded text that invert to a filled shade color when selected; saved-entry/stat chips (<span class="sg-token">.chip-sm</span>) are small and always filled.</p>
+      <div class="sg-row">
+        <button type="button" class="chip chip-lg">chip-lg · unselected</button>
+        <button type="button" class="chip chip-lg" aria-pressed="true" style="background: rgb(83, 25, 105); color: var(--paper-light); border-color: transparent; box-shadow: 0 0 14px 2px rgb(83 25 105 / 45%)">chip-lg · selected (fills with its shade)</button>
+        <span class="chip chip-sm" style="background: rgb(83, 25, 105); color: var(--paper-light); border-color: transparent">chip-sm · saved entry</span>
+        <span class="chip chip-sm" style="background: color-mix(in oklab, oklch(0.9 0.1 95) 55%, var(--ink)); color: var(--paper-light); border-color: transparent">chip-sm · mood stat</span>
+        <span class="tag">tag · neutral symbol/factor</span>
+        <button type="button" class="chip chip-body">chip-body · region list item</button>
+      </div>
+    </section>
+
+    <section class="sg-section" id="forms">
+      <h2 class="font-display text-3xl">Inputs &amp; fields</h2>
+      <p class="sg-note"><span class="sg-token">.field</span> wraps a bold label + <span class="sg-token">.input</span>; inputs share the signature radius and glow orange on focus.</p>
+      <div class="sg-col" style="max-width: 26rem">
+        <label class="field"><span>Title</span><input class="input" placeholder="A few words for the day…" /></label>
+        <label class="field"><span>Notes</span><textarea class="input" rows="2" placeholder="What do you notice?"></textarea></label>
+        <label class="field"><span>Range slider</span><input type="range" min="0" max="1" step="0.05" value="0.6" style="accent-color: var(--btn-orange)" /></label>
+      </div>
+    </section>
+
+    <section class="sg-section" id="navigation">
+      <h2 class="font-display text-3xl">Navigation</h2>
+      <p class="sg-note">Desktop pills sit on the <span class="sg-token">.sky-band</span> (theme gradient + grain + bg-pan animation); mobile uses a frosted bottom bar. Active mobile item is btn-red.</p>
+      <div class="sg-sky sg-sky-cosmic"><nav style="display:flex; gap:0.5rem"><span class="nav-pill nav-pill-active">Cover</span><span class="nav-pill">Insights</span><span class="nav-pill">Entries</span><span class="nav-pill">New Entry</span></nav></div>
+      <div style="display:flex; justify-content: space-around; background: color-mix(in oklab, var(--paper-light) 82%, transparent); border-top: 1px solid var(--color-border); border-radius: 0 0 1rem 1rem; padding: 0.5rem 0">
+        <span class="bottom-nav-item" style="max-width: 6rem"><span style="font-size:1.25rem">✎</span><span>New Entry</span></span>
+        <span class="bottom-nav-item" aria-current="page" style="max-width: 6rem"><span style="font-size:1.25rem">✦</span><span>Entries</span></span>
+        <span class="bottom-nav-item" style="max-width: 6rem"><span style="font-size:1.25rem">☾</span><span>Cover</span></span>
+      </div>
+    </section>
+
+    <section class="sg-section" id="sky">
+      <h2 class="font-display text-3xl">Sky themes</h2>
+      <p class="sg-note">Set in settings; drives the cover, desktop nav and the bg-pan animation. Custom uses the user's two picked colors.</p>
+      <div class="sg-row" style="align-items: stretch">
+        <div class="sg-sky sg-sky-cosmic" style="flex:1">cosmic</div>
+        <div class="sg-sky sg-sky-prism" style="flex:1">prism</div>
+        <div class="sg-sky sg-sky-chakra" style="flex:1">chakra</div>
+        <div class="sg-sky sg-sky-custom" style="flex:1">custom</div>
+      </div>
+    </section>
+
+    <section class="sg-section" id="misc">
+      <h2 class="font-display text-3xl">Misc bits</h2>
+      <div class="sg-row">
+        <span class="sg-row" style="gap:0.3rem"><span class="intensity-dot" data-on="true"></span><span class="intensity-dot" data-on="true"></span><span class="intensity-dot" data-on="true"></span><span class="intensity-dot"></span><span class="intensity-dot"></span><small class="sg-note">intensity-dot ×5</small></span>
+        <span class="moon-glow" style="width:40px;height:40px;border-radius:999px;background:var(--paper-light);box-shadow:0 0 6px oklch(1 0 0 / .55), 0 0 16px oklch(1 0 0 / .3); border:1px solid var(--color-border)"></span>
+        <span class="sun-glow" style="width:40px;height:40px;border-radius:999px;background:var(--sun)"></span>
+        <small class="sg-note">moon-glow / sun-glow (SVG glyphs in the app)</small>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

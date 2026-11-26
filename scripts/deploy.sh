@@ -19,6 +19,9 @@ trap 'git worktree remove --force "$WORKTREE"; git worktree prune' EXIT
   find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
 )
 cp -r dist/client/. "$WORKTREE/"
+# The style guide is a dev-only reference (its /src imports only resolve under
+# the dev server), so it never ships with the static build.
+rm -f "$WORKTREE/style-guide.html"
 (
   cd "$WORKTREE"
   if [ -n "$(git status --porcelain)" ]; then

@@ -144,15 +144,15 @@ function Insights() {
             <span className="mt-2 block">{t.suggNoneBody}</span>
           </p>
         ) : (
-          <ul className="mt-3 grid gap-4 md:grid-cols-2">
-            {visible.map((c) => (
-              <li key={c.id} className={`paper-card sugg-card sugg-${c.level} relative p-5 pr-12`}>
-                <button type="button" onClick={() => dismiss(c.id)} aria-label={t.dismiss}
-                  className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-muted hover:text-foreground">✕</button>
-                <p>{c.text}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="relative mx-auto mt-3 max-w-md">
+            {visible.length > 2 && <div aria-hidden="true" className="paper-card sugg-card absolute inset-x-6 top-3 h-full opacity-30" />}
+            {visible.length > 1 && <div aria-hidden="true" className="paper-card sugg-card absolute inset-x-3 top-1.5 h-full opacity-60" />}
+            <div key={visible[0]!.id} className={`paper-card sugg-card sugg-${visible[0]!.level} sugg-top relative p-5 pr-12`}>
+              <button type="button" onClick={() => dismiss(visible[0]!.id)} aria-label={t.dismiss}
+                className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-muted hover:text-foreground">✕</button>
+              <p>{visible[0]!.text}</p>
+            </div>
+          </div>
         )}
       </section>
 

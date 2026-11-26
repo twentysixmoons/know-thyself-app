@@ -204,6 +204,15 @@ html[data-sky="custom"] .sky-band { background: var(--grain), radial-gradient(ci
 @media (prefers-reduced-motion: reduce) {
   .sky-band { animation: none; }
 }
+/* The suggestion deck: the top card rises in as the previous card is peeled
+   away (the key on the card remounts it, replaying this animation). */
+.sugg-top { animation: sugg-reveal .35s ease-out; }
+@keyframes sugg-reveal {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sugg-top { animation: none; }
+}
 .sky-swatch[aria-checked="true"] { background: var(--moss-deep); color: var(--paper-light); border-color: var(--moss-deep); }
 .star-shape { fill: var(--sun); filter: drop-shadow(0 0 6px oklch(0.84 0.14 88 / 70%)); }
 .star-white { fill: var(--paper); filter: none; }
