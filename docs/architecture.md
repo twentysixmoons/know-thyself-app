@@ -52,9 +52,10 @@ Insights → Entries → New Entry** (New Entry opens the diary-chooser sheet).
 
 ## Components (`src/components/`)
 
-- **`AppHeader.tsx`** — the slim sky-colored nav bar (sticky, compacts on
-  scroll with hysteresis, never wraps on mobile), plus exported pieces:
-  `MoonGlyph`, `SunGlyph`, `EightStar`, `skyMove` (pointer-reactive sky
+- **`AppHeader.tsx`** — the one shared navigation: a liquid-glass bottom tab
+  bar (floating frosted capsule with backdrop blur, specular sheen and a glass
+  lens on the active tab) used on mobile and desktop alike, plus exported
+  pieces: `MoonGlyph`, `SunGlyph`, `EightStar`, `skyMove` (pointer-reactive sky
   gradient) and `SettingsMenu` (gear dropdown: backup, load backup, language,
   zodiac system, sky theme, chakra singing bowls).
 - **`JournalComposer.tsx`** — the mind/spirit entry flow (create button → form;

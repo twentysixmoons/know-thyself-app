@@ -259,22 +259,26 @@ html[data-sky="custom"] .sky-band { background: var(--grain), radial-gradient(ci
 @media (prefers-reduced-motion: reduce) { .star-float { animation: none; } }
 .sun-glyph { color: var(--sun); text-shadow: 0 0 18px oklch(0.84 0.14 88 / 70%); }
 
-/* The shared bottom tab bar (Apple-style frosted glass) — the one navigation
-   for mobile and desktop alike. Page content gets matching bottom padding.
-   The height is a constant — env(safe-area-inset-bottom) oscillates with
-   Safari's collapsing URL bar (0 expanded → ~34px collapsed), which made the
-   bar visibly resize between pages, so no dynamic insets feed its size. */
-.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; height: 68px; padding: 0.3rem 0.5rem 9px; background: color-mix(in oklab, var(--paper-light) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--color-border); box-shadow: 0 -10px 26px -18px oklch(0.22 0.04 310 / 50%); }
-/* On wide screens the items keep the phone-like proportions via a capped row. */
-.bottom-nav-inner { display: flex; width: 100%; max-width: 42rem; margin-inline: auto; }
-.bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 0.75rem; color: var(--ink-muted); font-size: 0.68rem; font-weight: 600; }
+/* The shared bottom tab bar — liquid-glass style (iOS 26): a floating
+   frosted capsule with backdrop blur + saturation, a light rim and specular
+   sheen, and a glass lens on the active tab. Page content keeps matching
+   bottom clearance. The offsets stay constant — env(safe-area-inset-bottom)
+   oscillates with Safari's collapsing URL bar (0 expanded → ~34px collapsed),
+   which made the bar visibly resize between pages, so no dynamic insets feed
+   its size. */
+.bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0.875rem; z-index: 40; width: min(100% - 2rem, 30rem); display: flex; justify-content: space-around; height: 68px; padding: 0.3rem 0.4rem; border-radius: 999px; background: color-mix(in oklab, var(--paper-light) 55%, transparent); backdrop-filter: blur(22px) saturate(1.8); -webkit-backdrop-filter: blur(22px) saturate(1.8); border: 1px solid oklch(1 0 0 / 45%); box-shadow: 0 18px 38px -18px oklch(0.22 0.04 310 / 55%), inset 0 1.5px 0 oklch(1 0 0 / 55%), inset 0 -10px 18px -14px oklch(0.22 0.04 310 / 20%); }
+/* Specular sheen: a skewed highlight sweeping the glass, like light refracting
+   across its surface. Sits above the items' background but ignores pointers. */
+.bottom-nav::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(115deg, oklch(1 0 0 / 28%), oklch(1 0 0 / 8%) 28%, transparent 46%, oklch(1 0 0 / 9%) 74%, oklch(1 0 0 / 20%)); pointer-events: none; }
+.bottom-nav-inner { display: flex; width: 100%; }
+.bottom-nav-item { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 999px; color: var(--ink-muted); font-size: 0.68rem; font-weight: 600; transition: background .25s ease, box-shadow .25s ease; }
 .bottom-nav-item .star-float { animation: none; }
 .bottom-nav-item .star-shape { fill: var(--ink-muted); }
-.bottom-nav-item[aria-current="page"] { color: var(--btn-red); }
+.bottom-nav-item[aria-current="page"] { color: var(--btn-red); background: oklch(1 0 0 / 30%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 60%), 0 6px 14px -8px oklch(0.22 0.04 310 / 45%); }
 .bottom-nav-item[aria-current="page"] .star-shape { fill: var(--btn-red); }
-/* Constant clearance so content never hides behind the fixed bar (kept free
-   of env() for the same oscillation reason as the bar height above). */
-body { padding-bottom: 84px; }
+/* Constant clearance so content never hides behind the floating bar (kept
+   free of env() for the same oscillation reason as the bar offsets above). */
+body { padding-bottom: 96px; }
 /* In the installed PWA (viewport-fit=cover) iOS draws content behind the
    status bar; there is no top header anymore, so main needs the notch
    clearance directly. In-browser Safari reports 0 here, so nothing changes. */
@@ -285,7 +289,7 @@ body { padding-top: env(safe-area-inset-top); }
 }
 /* That clearance zone would otherwise show the beige body background as a
    strip under the cover's sky — extend sky-bands into it instead. */
-main > .sky-band { margin-bottom: -84px; padding-bottom: 84px; }
+main > .sky-band { margin-bottom: -96px; padding-bottom: 96px; }
 
 .paper-card { background: var(--paper-light); border-radius: var(--card-radius); box-shadow: 0 12px 30px -18px oklch(0.22 0.04 310 / 35%); }
 .card-shape { border-radius: var(--card-radius); }
