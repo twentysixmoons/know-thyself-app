@@ -123,7 +123,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
   return (
     <div ref={rootRef} className="mt-6 scroll-mt-4">
       {mode === "idle" && (
-        <button type="button" onClick={() => setMode("form")} className="paper-card flex w-full items-center justify-center gap-3 px-5 py-6 text-lg font-semibold">
+        <button type="button" onClick={() => setMode("form")} className="paper-card flex w-full items-center justify-center gap-3 px-5 py-6 text-lg">
           <span className="btn-primary !min-h-11 !min-w-11 !rounded-full !px-0 !py-0" aria-hidden="true">
             {moodKind === "dream" ? <Cloud className="h-6 w-6" /> : <Pencil className="h-6 w-6" />}
           </span>
@@ -161,7 +161,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
                 <div className="field">
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold"><time dateTime={date}>{new Date(date + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
+                    <p className="font-normal"><time dateTime={date}>{new Date(date + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
                     <button type="button" className="cursor-pointer text-sm text-ink-muted underline underline-offset-2 hover:text-ink" onClick={() => setMode("date")}>{t.jChangeDate}</button>
                   </div>
                   {astroLine}
@@ -207,7 +207,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
               <div className="field">
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold"><time dateTime={date}>{new Date(date + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
+                  <p className="font-normal"><time dateTime={date}>{new Date(date + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
                   <button type="button" className="cursor-pointer text-sm text-ink-muted underline underline-offset-2 hover:text-ink" onClick={() => setMode("date")}>{t.jChangeDate}</button>
                 </div>
                 {astroLine}

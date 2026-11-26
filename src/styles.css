@@ -142,6 +142,8 @@
     background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-sans);
+    /* Unbounded is chunky: everything that isn't a heading runs at light. */
+    font-weight: 300;
     line-height: 1.55;
   }
   /* The chosen sky theme is the app-wide background: every page carries the
@@ -168,11 +170,7 @@
   /* iOS crops & janks fixed backgrounds — let them scroll with the page there. */
   @media (pointer: coarse) { body { background-attachment: scroll; } }
   :focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 2px; }
-  h1, h2, h3 { font-family: var(--font-display); }
-  /* iOS crops & janks fixed backgrounds — let them scroll with the page there. */
-  @media (pointer: coarse) { body { background-attachment: scroll; } }
-  :focus-visible { outline: 3px solid var(--moss-deep); outline-offset: 2px; }
-  h1, h2, h3 { font-family: var(--font-display); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; }
 }
 /* On the dark sky background, free-standing titles and muted text flip to
    paper tones; everything inside cards keeps its ink. Unlayered so these win
@@ -281,7 +279,7 @@ html[data-sky="custom"] .sky-band { background: var(--grain), radial-gradient(ci
    across its surface. Sits above the items' background but ignores pointers. */
 .bottom-nav::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(115deg, oklch(1 0 0 / 28%), oklch(1 0 0 / 8%) 28%, transparent 46%, oklch(1 0 0 / 9%) 74%, oklch(1 0 0 / 20%)); pointer-events: none; }
 .bottom-nav-inner { display: flex; width: 100%; }
-.bottom-nav-item { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 999px; color: var(--ink-muted); font-size: 0.68rem; font-weight: 600; transition: background .25s ease, box-shadow .25s ease; }
+.bottom-nav-item { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem 0.1rem; border-radius: 999px; color: var(--ink-muted); font-size: 0.68rem; font-weight: 400; transition: background .25s ease, box-shadow .25s ease; }
 .bottom-nav-item .star-float { animation: none; }
 .bottom-nav-item .star-shape { fill: var(--ink-muted); }
 .bottom-nav-item[aria-current="page"] { color: var(--btn-red); background: oklch(1 0 0 / 30%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 60%), 0 6px 14px -8px oklch(0.22 0.04 310 / 45%); }
@@ -306,12 +304,12 @@ main > .sky-band { margin-bottom: -96px; padding-bottom: 96px; }
 .holo-edge { position: relative; }
 .holo-edge::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; background: var(--holo); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .8; pointer-events: none; }
 
-.btn-primary { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; padding: 0.75rem 1.4rem; border-radius: var(--btn-radius); background: linear-gradient(135deg, var(--btn-orange), var(--btn-red)); color: var(--paper-light); font-weight: 700; font-size: 1.05rem; box-shadow: 0 0 20px -8px var(--btn-red); }
+.btn-primary { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; padding: 0.75rem 1.4rem; border-radius: var(--btn-radius); background: linear-gradient(135deg, var(--btn-orange), var(--btn-red)); color: var(--paper-light); font-weight: 400; font-size: 1.05rem; box-shadow: 0 0 20px -8px var(--btn-red); }
 .btn-primary { transition: box-shadow .3s ease, filter .3s ease; }
 .btn-primary:hover, .btn-primary:focus-visible { box-shadow: 0 0 26px -2px color-mix(in oklab, var(--btn-red) 70%, transparent); filter: brightness(1.05); }
-.btn-ghost { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0.5rem 1rem; border-radius: var(--btn-radius); border: 1.5px solid color-mix(in oklab, var(--btn-red) 75%, transparent); color: var(--btn-red); font-weight: 600; transition: box-shadow .3s ease, background .3s ease; }
+.btn-ghost { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0.5rem 1rem; border-radius: var(--btn-radius); border: 1.5px solid color-mix(in oklab, var(--btn-red) 75%, transparent); color: var(--btn-red); font-weight: 400; transition: box-shadow .3s ease, background .3s ease; }
 .btn-ghost:hover, .btn-ghost:focus-visible { background: color-mix(in oklab, var(--btn-orange) 10%, transparent); box-shadow: 0 0 16px -4px color-mix(in oklab, var(--btn-orange) 60%, transparent); }
-.btn-subtle { display: inline-flex; align-items: center; min-height: 36px; padding: 0.4rem 0.9rem; border-radius: var(--btn-radius); border: 1px solid oklch(0.55 0.02 280 / 35%); color: oklch(0.45 0.04 280); font-size: 0.875rem; font-weight: 500; background: transparent; transition: background .2s ease, border-color .2s ease; }
+.btn-subtle { display: inline-flex; align-items: center; min-height: 36px; padding: 0.4rem 0.9rem; border-radius: var(--btn-radius); border: 1px solid oklch(0.55 0.02 280 / 35%); color: oklch(0.45 0.04 280); font-size: 0.875rem; font-weight: 400; background: transparent; transition: background .2s ease, border-color .2s ease; }
 .btn-subtle:hover, .btn-subtle:focus-visible { background: oklch(0.55 0.02 280 / 8%); border-color: oklch(0.55 0.02 280 / 55%); }
 .chip { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid var(--color-input); background: var(--paper-light); cursor: pointer; }
 .chip[aria-pressed="true"], .chip:has(input:checked) { background: color-mix(in oklab, var(--btn-orange) 10%, var(--paper-light)); color: var(--ink); border-color: var(--btn-orange); box-shadow: 0 0 14px 2px color-mix(in oklab, var(--btn-orange) 45%, transparent); }
@@ -332,7 +330,7 @@ main > .sky-band { margin-bottom: -96px; padding-bottom: 96px; }
 .body-hit-area { fill: transparent; pointer-events: fill; touch-action: none; cursor: crosshair; }
 .tag { font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; background: oklch(0.91 0.008 85); color: var(--ink); }
 .field { display: flex; flex-direction: column; gap: 0.5rem; font-size: 1.05rem; }
-.field > span:first-child, .field legend, .field > label { font-weight: 700; margin-bottom: .25rem; }
+.field > span:first-child, .field legend, .field > label { font-weight: 500; margin-bottom: .25rem; }
 .input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; padding: 0.65rem 1.25rem; font-size: 1rem; border-radius: 0.5rem 1rem 1rem 0.5rem; border: 1.5px solid var(--color-input); background: var(--paper-light); color: var(--ink); }
 textarea.input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; padding: 0.9rem 1.1rem; line-height: 1.6; resize: vertical; }
 input[type="file"].input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
@@ -343,12 +341,12 @@ input[type="file"].input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
 .entry-dialog { margin: auto; width: min(640px, 100vw - 1.5rem); max-height: 92dvh; overflow: auto; border-radius: 0.5rem 1.75rem 1.75rem 0.5rem; background: var(--paper-light) var(--grain); color: var(--ink); border: 1px solid var(--color-border); box-shadow: 0 30px 80px -20px oklch(0.22 0.04 310 / 55%); }
 .entry-dialog::backdrop { background: oklch(0.22 0.04 310 / 45%); backdrop-filter: blur(3px); }
 
-.confirm-banner { display: block; margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: var(--card-radius); background: oklch(0.9 0.07 145); color: var(--ink); font-weight: 700; border-left: 6px solid var(--moss-deep); }
+.confirm-banner { display: block; margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: var(--card-radius); background: oklch(0.9 0.07 145); color: var(--ink); font-weight: 400; border-left: 6px solid var(--moss-deep); }
 
 /* Frosted-glass confirmation pop-up (StatusToast). */
 .toast-glass { background: color-mix(in oklab, var(--paper-light) 72%, transparent); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); }
 /* Amber warning box for destructive-action confirmations (e.g. card delete). */
-.confirm-warning { padding: 1rem 1.25rem; border-radius: var(--card-radius); background: oklch(0.93 0.07 85); color: var(--ink); font-weight: 700; border-left: 6px solid var(--sun); }
+.confirm-warning { padding: 1rem 1.25rem; border-radius: var(--card-radius); background: oklch(0.93 0.07 85); color: var(--ink); font-weight: 400; border-left: 6px solid var(--sun); }
 
 .body-glow { fill: var(--body-glow); opacity: 1; stroke: var(--body-glow); stroke-width: 60; }
 .body-fill { fill: var(--body-white); stroke: var(--body-white); stroke-width: 1; }
@@ -373,7 +371,7 @@ input[type="file"].input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
 /* Dismissible suggestion cards reuse the level accents without the inner sugg background. */
 .sugg-card { border-left: 5px solid var(--moss); }
 .sugg-care { border-left-color: var(--sun); }
-.sugg-doctor { border-left-color: var(--rose); font-weight: 700; }
+.sugg-doctor { border-left-color: var(--rose); font-weight: 400; }
 
 .sun-disc { fill: oklch(0.88 0.17 90); }
 .sun-glow { overflow: visible; filter: drop-shadow(0 0 10px oklch(0.88 0.17 90 / 0.45)) drop-shadow(0 0 22px oklch(0.88 0.17 90 / 0.25)); }
@@ -408,7 +406,7 @@ input[type="file"].input { border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
 
 /* Simple circle choice for intensity: no groove, no fill, just pick a bubble. */
 .intensity-choice { display: flex; justify-content: center; gap: 0.75rem; }
-.intensity-bubble { width: 44px; height: 44px; border-radius: 999px; border: 2px solid var(--color-input); background: var(--paper-light); font-weight: 700; cursor: pointer; }
+.intensity-bubble { width: 44px; height: 44px; border-radius: 999px; border: 2px solid var(--color-input); background: var(--paper-light); font-weight: 400; cursor: pointer; }
 .intensity-bubble[data-on="true"] { background: color-mix(in oklab, var(--btn-orange) 12%, var(--paper-light)); border-color: var(--btn-orange); color: var(--ink); box-shadow: 0 0 14px 2px color-mix(in oklab, var(--btn-orange) 45%, transparent); }
 .intensity-bubble:focus-visible { box-shadow: 0 0 14px 2px color-mix(in oklab, var(--btn-orange) 45%, transparent); outline: 2px solid var(--btn-orange); outline-offset: 2px; }
 .intensity-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; border: 1.5px solid var(--moss-deep); }

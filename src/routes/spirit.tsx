@@ -81,7 +81,7 @@ function Spirit() {
           ))}
         </div>
         <div className="field mt-3">
-          <label htmlFor="practice-note" className="text-sm font-semibold">{t.notesOnPractice}</label>
+          <label htmlFor="practice-note" className="text-sm">{t.notesOnPractice}</label>
           <textarea id="practice-note" className="input min-h-24" rows={3} maxLength={2000} value={practiceNote}
             placeholder={t.notesPh} onChange={(e) => setPracticeNote(e.target.value)} />
           {practiceDateOpen ? (
@@ -89,7 +89,7 @@ function Spirit() {
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold"><time dateTime={practiceDate}>{new Date(practiceDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
+                <p className="font-normal"><time dateTime={practiceDate}>{new Date(practiceDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
                 <button type="button" className="cursor-pointer text-sm text-ink-muted underline underline-offset-2 hover:text-ink" onClick={() => setPracticeDateOpen(true)}>{t.jChangeDate}</button>
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-ink-muted">

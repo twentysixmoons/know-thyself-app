@@ -94,7 +94,7 @@ function Diary() {
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold"><time dateTime={gratitudeDate}>{new Date(gratitudeDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
+                <p className="font-normal"><time dateTime={gratitudeDate}>{new Date(gratitudeDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
                 <button type="button" className="cursor-pointer text-sm text-ink-muted underline underline-offset-2 hover:text-ink" onClick={() => setGratitudeDateOpen(true)}>{t.jChangeDate}</button>
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-ink-muted">
@@ -132,7 +132,7 @@ function Diary() {
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold"><time dateTime={feelingsDate}>{new Date(feelingsDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
+                <p className="font-normal"><time dateTime={feelingsDate}>{new Date(feelingsDate + "T12:00").toLocaleDateString(locale, { dateStyle: "full" })}</time></p>
                 <button type="button" className="cursor-pointer text-sm text-ink-muted underline underline-offset-2 hover:text-ink" onClick={() => setFeelingsDateOpen(true)}>{t.jChangeDate}</button>
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-ink-muted">
