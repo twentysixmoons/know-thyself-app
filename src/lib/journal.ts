@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./entries";
-import type { Practice } from "./practices";
+import { PRACTICES, type Practice } from "./practices";
 
 export const MOODS = ["calm","happy","grateful","confident","sad","angry","anxious","numb","neutral"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -118,6 +118,7 @@ export const journalSnapshot = () => read();
 /** Restores mind-diary entries from a backup (merges by id). Returns how many were restored. */
 export function restoreJournal(items: unknown[]): number {
   const ok = items.filter((x): x is JournalEntry => !!x && typeof (x as JournalEntry).id === "string" && typeof (x as JournalEntry).date === "string");
-  ok.forEach((j) => { const legacy = j as JournalEntry & { dreamType?: DreamType }; saveJournal({ id: /^[0-9a-f-]{36}$/i.test(j.id) ? j.id : undefined, date: j.date, kind: j.kind === "dream" ? "dream" : undefined, title: typeof j.title === "string" ? j.title : "", text: j.text ?? "", gratitude: Array.isArray(j.gratitude) ? j.gratitude : [], moods: Array.isArray(j.moods) ? j.moods : [], image: j.image, dreamTypes: Array.isArray(j.dreamTypes) ? j.dreamTypes.filter((d) => DREAM_TYPES.includes(d as DreamType)) : (legacy.dreamType && DREAM_TYPES.includes(legacy.dreamType) ? [legacy.dreamType] : []), symbols: Array.isArray(j.symbols) ? j.symbols.filter((s) => typeof s === "string") : undefined }); });
+  const KINDS = new Set(["dream", "gratitude", "feelings", "practice"]);
+  ok.forEach((j) => { const legacy = j as JournalEntry & { dreamType?: DreamType }; saveJournal({ id: /^[0-9a-f-]{36}$/i.test(j.id) ? j.id : undefined, date: j.date, kind: KINDS.has(j.kind as string) ? j.kind : undefined, title: typeof j.title === "string" ? j.title : "", text: j.text ?? "", gratitude: Array.isArray(j.gratitude) ? j.gratitude : [], moods: Array.isArray(j.moods) ? j.moods : [], image: j.image, dreamTypes: Array.isArray(j.dreamTypes) ? j.dreamTypes.filter((d) => DREAM_TYPES.includes(d as DreamType)) : (legacy.dreamType && DREAM_TYPES.includes(legacy.dreamType) ? [legacy.dreamType] : []), practices: j.kind === "practice" && Array.isArray(j.practices) ? j.practices.filter((p) => PRACTICES.includes(p as Practice)) : undefined, symbols: Array.isArray(j.symbols) ? j.symbols.filter((s) => typeof s === "string") : undefined }); });
   return ok.length;
 }
