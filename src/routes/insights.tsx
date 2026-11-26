@@ -120,17 +120,22 @@ function Insights() {
 
       <section aria-labelledby="mn sn" className="paper-card mt-8 p-5 text-center">
         <div className="grid grid-cols-2">
+          {/* Matches the cover's stacked layout: glyph, sign glyph, sign name,
+              phase/sun label, then the next-event countdown. Headings are
+              visually hidden but keep the card's labelled-by anchors. */}
           <div className="pr-2 sm:pr-6">
-            <h2 id="mn" className="font-display text-base sm:text-2xl">{t.moonNames[a.phase]}</h2>
-            <div className="mt-2 flex justify-center sm:mt-3"><MoonGlyph illumination={a.illumination} waxing={a.waxing} size={40} /></div>
-            <p className="mt-1 text-sm sm:mt-2 sm:text-lg"><span aria-hidden="true" className="zodiac-glyph">{SIGN_GLYPH[a.moonSign]}</span> {t.signs[a.moonSign]}</p>
-            <p className="mt-1 text-ink-muted text-xs sm:mt-2 sm:text-sm">{t.moonTarget[m.target]} {mDays === 0 ? t.moonTonight : t.moonInDays(mDays)}</p>
+            <h2 id="mn" className="sr-only">{t.moon}</h2>
+            <div className="flex justify-center"><MoonGlyph illumination={a.illumination} waxing={a.waxing} size={48} /></div>
+            <p className="mt-2 text-sm"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.moonSign]}</span>{t.signs[a.moonSign]}</p>
+            <p className="mt-1 text-sm">{t.phases[a.phase]}</p>
+            <p className="mt-1 text-ink-muted text-xs sm:text-sm">{t.moonTarget[m.target]} {mDays === 0 ? t.moonTonight : t.moonInDays(mDays)}</p>
           </div>
           <div className="border-l border-ink/10 pl-2 sm:pl-6">
-            <h2 id="sn" className="font-display text-base sm:text-2xl">{t.sun.toLocaleLowerCase(locale)}</h2>
-            <div className="mt-2 flex justify-center sm:mt-3"><SunGlyph eclipse={a.solarEclipse} size={40} /></div>
-            <p className="mt-3 text-sm sm:text-lg"><span aria-hidden="true" className="zodiac-glyph">{SIGN_GLYPH[a.sunSign]}</span> {t.signs[a.sunSign]}</p>
-            <p className="mt-1 hidden sm:mt-2 sm:block text-ink-muted">{sunNext.days < 0.5 ? t.sunToday : t.sunIn(t.signs[sunNext.sign], Math.max(1, sunDays))}</p>
+            <h2 id="sn" className="sr-only">{t.sun}</h2>
+            <div className="flex justify-center"><SunGlyph eclipse={a.solarEclipse} /></div>
+            <p className="mt-2 text-sm"><span aria-hidden="true" className="zodiac-glyph mb-1 block text-lg leading-none">{SIGN_GLYPH[a.sunSign]}</span>{t.signs[a.sunSign]}</p>
+            <p className="mt-1 text-sm">{a.solarEclipse ? t.eclipse : t.sun}</p>
+            <p className="mt-1 text-ink-muted text-xs sm:text-sm">{sunNext.days < 0.5 ? t.sunToday : t.sunIn(t.signs[sunNext.sign], Math.max(1, sunDays))}</p>
           </div>
         </div>
       </section>
