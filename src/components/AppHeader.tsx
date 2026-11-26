@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useZodiac, setZodiac } from "@/lib/astro";
 import { useI18n } from "@/lib/i18n";
@@ -164,83 +164,32 @@ function NewEntrySheet({ open, onClose }: { open: boolean; onClose: () => void }
 
 export function AppHeader() {
   const { t } = useI18n();
-  const [compact, setCompact] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  useEffect(() => {
-    // Hysteresis: compact past 40px, back only under 12px, so a scroll right at
-    // the threshold can't oscillate the header height (the mobile "glitch").
-    // Short pages (the cover fits its viewport exactly) never compact at all —
-    // rubber-band bounce there would otherwise pump the nav big↔small.
-    const onScroll = () => {
-      const el = document.scrollingElement;
-      const scrollable = !!el && el.scrollHeight - el.clientHeight > 160;
-      setCompact((c) => (scrollable ? (c ? window.scrollY > 12 : window.scrollY > 40) : false));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
 
-  const newEntryPill = (
-    <button type="button" className="nav-pill flex flex-col items-center justify-center gap-0.5" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
-      <Pencil className="size-5" aria-hidden="true" />
-      <span className="text-[0.7rem] font-semibold">{t.navNewEntry}</span>
-    </button>
-  );
-
+  /** One shared navigation for every breakpoint: a fixed frosted bottom bar
+   *  (the former mobile bottom nav), matching on desktop and phone alike. */
   return (
     <>
-      <header className={`sky-band sticky top-0 z-40 hidden sm:block ${compact ? "nav-compact" : ""}`} onPointerMove={skyMove}>
-        <div className="nav-bar-pad relative mx-auto max-w-5xl px-3 sm:px-5">
-          <div className="flex flex-nowrap items-center justify-center">
-            <nav aria-label={t.mainNav} className="hidden sm:block">
-              <div className="nav-track">
-                <Link to="/" aria-label={t.navJournal} activeOptions={{ exact: true }}
-                  className="nav-pill flex flex-col items-center justify-center gap-0.5"
-                  activeProps={{ "aria-current": "page", className: "nav-pill-active" }}>
-                  <Notebook className="size-5" aria-hidden="true" />
-                  <span className="text-[0.7rem] font-semibold">{t.navJournal}</span>
-                </Link>
-                <Link to="/insights" aria-label={t.patternsTitle}
-                  className="nav-pill nav-pill-star flex flex-col items-center justify-center gap-0.5"
-                  activeProps={{ "aria-current": "page", className: "nav-pill-active" }}>
-                  <EightStar size={18} className="star-white" />
-                  <span className="text-[0.7rem] font-semibold">{t.patternsTitle}</span>
-                </Link>
-                <Link to="/log" aria-label={t.navEntries}
-                  className="nav-pill flex flex-col items-center justify-center gap-0.5"
-                  activeProps={{ "aria-current": "page", className: "nav-pill-active" }}>
-                  <BookOpen className="size-5" aria-hidden="true" />
-                  <span className="text-[0.7rem] font-semibold">{t.navEntries}</span>
-                </Link>
-                {newEntryPill}
-              </div>
-            </nav>
-          </div>
+      <nav aria-label={t.mainNav} className="bottom-nav">
+        <div className="bottom-nav-inner">
+          <Link to="/" activeOptions={{ exact: true }} className="bottom-nav-item"
+            activeProps={{ "aria-current": "page" }}>
+            <Notebook className="size-5" aria-hidden="true" />
+            <span>{t.navJournal}</span>
+          </Link>
+          <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
+            <EightStar size={22} />
+            <span>{t.patternsTitle}</span>
+          </Link>
+          <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
+            <BookOpen className="size-5" aria-hidden="true" />
+            <span>{t.navEntries}</span>
+          </Link>
+          <button type="button" className="bottom-nav-item" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
+            <Pencil className="size-5" aria-hidden="true" />
+            <span>{t.navNewEntry}</span>
+          </button>
         </div>
-      </header>
-      <nav aria-label={t.mainNav} className="bottom-nav sm:hidden">
-        <Link to="/" activeOptions={{ exact: true }} className="bottom-nav-item"
-          activeProps={{ "aria-current": "page" }}>
-          <Notebook className="size-5" aria-hidden="true" />
-          <span>{t.navJournal}</span>
-        </Link>
-        <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
-          <EightStar size={22} />
-          <span>{t.patternsTitle}</span>
-        </Link>
-        <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page" }}>
-          <BookOpen className="size-5" aria-hidden="true" />
-          <span>{t.navEntries}</span>
-        </Link>
-        <button type="button" className="bottom-nav-item" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
-          <Pencil className="size-5" aria-hidden="true" />
-          <span>{t.navNewEntry}</span>
-        </button>
       </nav>
       <NewEntrySheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </>
