@@ -140,15 +140,15 @@ function Insights() {
         </div>
       </section>
 
-      <section aria-labelledby="sg" className="mt-8 text-center">
-        <h2 id="sg" className="font-display text-3xl">{t.suggestionsTitle}</h2>
+      <section aria-labelledby="sg" className="paper-card mt-8 p-5 pb-7 text-center">
+        <h2 id="sg" className="text-center font-display text-2xl">{t.suggestionsTitle}</h2>
         {visible.length === 0 ? (
-          <p className="paper-card sugg-card mt-3 p-5 pr-12 text-center">
+          <p className="mt-3 p-2 text-center">
             <span className="block font-display font-bold">{t.suggNoneTitle}</span>
             <span className="mt-2 block">{t.suggNoneBody}</span>
           </p>
         ) : (
-          <div className="relative mx-auto mt-3 max-w-md">
+          <div className="relative mx-auto mt-4 max-w-md">
             {visible.length > 2 && <div aria-hidden="true" className="paper-card sugg-card absolute inset-x-6 top-3 h-full opacity-30" />}
             {visible.length > 1 && <div aria-hidden="true" className="paper-card sugg-card absolute inset-x-3 top-1.5 h-full opacity-60" />}
             <div key={visible[0]!.id} className={`paper-card sugg-card sugg-${visible[0]!.level} sugg-top relative p-5 pr-12`}>
