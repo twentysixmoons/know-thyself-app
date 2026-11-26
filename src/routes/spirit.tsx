@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { showStatus } from "@/lib/status";
 import { useJournal, saveJournal, deleteEntries, type JournalEntry } from "@/lib/journal";
-import { JournalComposer } from "@/components/JournalComposer";
+import { JournalComposer, AutoTextarea } from "@/components/JournalComposer";
 import { JournalCard } from "@/components/JournalCard";
 import { AstroLine } from "@/components/AstroLine";
 import { PRACTICES, practiceShade, type Practice } from "@/lib/practices";
@@ -82,9 +82,8 @@ function Spirit() {
         </div>
         <div className="field mt-3">
           <label htmlFor="practice-note" className="text-sm">{t.notesOnPractice}</label>
-          <textarea id="practice-note" className="input min-h-24" rows={3} maxLength={2000} value={practiceNote}
-            placeholder={t.notesPh} onChange={(e) => setPracticeNote(e.target.value)} />
-          {practiceDateOpen ? (
+          <AutoTextarea id="practice-note" className="input" style={{ minHeight: "6rem" }} maxLength={2000} value={practiceNote}
+            placeholder={t.notesPh} onChange={(e) => setPracticeNote(e.target.value)} />          {practiceDateOpen ? (
             <input type="date" className="input" value={practiceDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setPracticeDate(e.target.value)} autoFocus />
           ) : (
             <>

@@ -9,7 +9,7 @@ const today = () => { const d = new Date(); return new Date(d.getTime() - d.getT
 
 /** A textarea that grows downward as the user types (height = content), so
  *  the text never scrolls inside the box — the page scrolls instead. */
-function AutoTextarea({ className = "", value, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function AutoTextarea({ className = "", value, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     const el = ref.current;
