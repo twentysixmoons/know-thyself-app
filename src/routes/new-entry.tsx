@@ -3,7 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { BodyAreaPicker } from "@/components/BodyAreaPicker";
 import { EntryDialog } from "@/components/EntryDialog";
+import { GratitudeCard } from "@/components/GratitudeCard";
 import { JournalComposer } from "@/components/JournalComposer";
+import { MoodCard } from "@/components/MoodCard";
+import { PracticeCard } from "@/components/PracticeCard";
 import { sortByDate, useEntries } from "@/lib/entries";
 import { useI18n } from "@/lib/i18n";
 import type { RegionId } from "@/lib/regions";
@@ -48,9 +51,12 @@ function NewEntry() {
       </Content>
       <Content value="mind" forceMount hidden={tab !== "mind"}>
         <JournalComposer startOpen moodKind="daily" onStatus={showStatus} />
+        <GratitudeCard />
+        <MoodCard />
       </Content>
       <Content value="spirit" forceMount hidden={tab !== "spirit"}>
         <JournalComposer startOpen moodKind="dream" onStatus={showStatus} />
+        <PracticeCard />
       </Content>
     </Root>
   );
