@@ -1,1 +1,0 @@
-import{t as e}from"./cover-MIn7dr0P.js";var t=e;export{t as component};

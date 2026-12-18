@@ -1,0 +1,1 @@
+import{i as e,o as t}from"./i18n-BA2XcjEc.js";var n=t(e(),1),r=null,i=new Set,a=()=>i.forEach(e=>e());function o(e){r={msg:e,id:Date.now()},a()}function s(){r=null,a()}var c=e=>(i.add(e),()=>{i.delete(e)}),l=null,u=()=>(0,n.useSyncExternalStore)(c,()=>r,()=>l);export{o as n,u as r,s as t};
