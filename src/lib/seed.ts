@@ -1,4 +1,4 @@
-import { saveEntry, clearEntries } from "./entries";
+import { saveEntries, clearEntries } from "./entries";
 import { saveJournal, clearJournal, type DreamType } from "./journal";
 
 const daysAgo = (n: number) => {
@@ -7,7 +7,7 @@ const daysAgo = (n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-export function seedSampleData() {
+export async function seedSampleData() {
   const bodySamples = [
     { date: daysAgo(1), region: "kneeL" as const, intensity: 3, kind: "body" as const, notes: "Slipped on the garden steps. Bruise forming, stiff when bending.", factors: ["fall"] },
     { date: daysAgo(2), region: "head" as const, intensity: 2, kind: "body" as const, notes: "Dull headache behind the eyes, probably dehydration.", factors: ["lowWater"] },
@@ -72,9 +72,7 @@ export function seedSampleData() {
     { date: daysAgo(24), practices: ["gardening", "singing"] as const, text: "Repotted the herbs and sang along to the radio while doing it. Simple, good." },
   ];
 
-  for (const e of bodySamples) {
-    saveEntry({ date: e.date, region: e.region, intensity: e.intensity, kind: e.kind, notes: e.notes, factors: e.factors as any, feeling: (e as { feeling?: "pain" | "pleasure" }).feeling });
-  }
+  await saveEntries(bodySamples.map((e) => ({ date: e.date, region: e.region, intensity: e.intensity, kind: e.kind, notes: e.notes, factors: e.factors as any, feeling: (e as { feeling?: "pain" | "pleasure" }).feeling })));
   for (const j of mindSamples) {
     saveJournal({ date: j.date, title: j.title, text: j.text, gratitude: j.gratitude, moods: j.moods as any });
   }
@@ -92,7 +90,7 @@ export function seedSampleData() {
   }
 }
 
-export function clearAllData() {
-  clearEntries();
+export async function clearAllData() {
+  await clearEntries();
   clearJournal();
 }

@@ -29,13 +29,14 @@ export function BodyMap({ scores, onPick }: { scores?: Partial<Record<RegionId, 
     <svg ref={ref} viewBox="0 0 200 460" overflow="visible"
       {...(interactive ? {
         onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => {
+          if (activePointer.current !== null) return;
           const r = at(e); if (!r) return;
           clear(); activePointer.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); add(r);
         },
         onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => { if (activePointer.current === e.pointerId) add(at(e)); },
         onPointerUp: (e: React.PointerEvent<SVGSVGElement>) => { if (activePointer.current !== e.pointerId) return; add(at(e)); const picked = [...selected.current]; clear(); if (picked.length) onPick!(picked); },
-        onPointerCancel: clear,
-        onLostPointerCapture: clear,
+        onPointerCancel: (e) => { if (activePointer.current === e.pointerId) clear(); },
+        onLostPointerCapture: (e) => { if (activePointer.current === e.pointerId) clear(); },
       } : {})}
       className="body-map-canvas"
       {...(interactive ? { role: "img", "aria-label": t.tapHint } : { "aria-hidden": "true" })}>

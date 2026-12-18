@@ -15,6 +15,7 @@ import { Route as CoverRouteImport } from './routes/cover'
 import { Route as DiaryRouteImport } from './routes/diary'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as LogRouteImport } from './routes/log'
+import { Route as NewEntryRouteImport } from './routes/new-entry'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as SpiritRouteImport } from './routes/spirit'
 
@@ -48,6 +49,11 @@ const LogRoute = LogRouteImport.update({
   path: '/log',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewEntryRoute = NewEntryRouteImport.update({
+  id: '/new-entry',
+  path: '/new-entry',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OverviewRoute = OverviewRouteImport.update({
   id: '/overview',
   path: '/overview',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/diary': typeof DiaryRoute
   '/insights': typeof InsightsRoute
   '/log': typeof LogRoute
+  '/new-entry': typeof NewEntryRoute
   '/overview': typeof OverviewRoute
   '/spirit': typeof SpiritRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/diary': typeof DiaryRoute
   '/insights': typeof InsightsRoute
   '/log': typeof LogRoute
+  '/new-entry': typeof NewEntryRoute
   '/overview': typeof OverviewRoute
   '/spirit': typeof SpiritRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/diary': typeof DiaryRoute
   '/insights': typeof InsightsRoute
   '/log': typeof LogRoute
+  '/new-entry': typeof NewEntryRoute
   '/overview': typeof OverviewRoute
   '/spirit': typeof SpiritRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/diary'
     | '/insights'
     | '/log'
+    | '/new-entry'
     | '/overview'
     | '/spirit'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/diary'
     | '/insights'
     | '/log'
+    | '/new-entry'
     | '/overview'
     | '/spirit'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/diary'
     | '/insights'
     | '/log'
+    | '/new-entry'
     | '/overview'
     | '/spirit'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   DiaryRoute: typeof DiaryRoute
   InsightsRoute: typeof InsightsRoute
   LogRoute: typeof LogRoute
+  NewEntryRoute: typeof NewEntryRoute
   OverviewRoute: typeof OverviewRoute
   SpiritRoute: typeof SpiritRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/new-entry': {
+      id: '/new-entry'
+      path: '/new-entry'
+      fullPath: '/new-entry'
+      preLoaderRoute: typeof NewEntryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/overview': {
       id: '/overview'
       path: '/overview'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiaryRoute: DiaryRoute,
   InsightsRoute: InsightsRoute,
   LogRoute: LogRoute,
+  NewEntryRoute: NewEntryRoute,
   OverviewRoute: OverviewRoute,
   SpiritRoute: SpiritRoute,
 }

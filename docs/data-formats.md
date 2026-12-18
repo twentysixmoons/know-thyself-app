@@ -1,8 +1,7 @@
 # Data formats & storage
 
-Everything the diary stores lives in the browser's `localStorage` on the
-device. Nothing is sent anywhere unless the user signs in (optional
-Lovable Cloud sync) or actively downloads/loads a backup file.
+Diary entries live in the current browser profile’s `localStorage`.
+People can move entries between browsers using a backup file.
 
 ## Storage keys
 

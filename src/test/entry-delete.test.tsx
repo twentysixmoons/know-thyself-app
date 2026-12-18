@@ -3,10 +3,10 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { EntryDialog } from "@/components/EntryDialog";
 
 const { remove } = vi.hoisted(() => ({ remove: vi.fn() }));
-vi.mock("@/lib/entries", () => ({ FACTORS: [], FACTOR_GROUPS: [], KINDS: ["body"], saveEntry: vi.fn(), deleteEntry: remove }));
+vi.mock("@/lib/entries", () => ({ FACTORS: [], FACTOR_GROUPS: [], KINDS: ["body"], saveEntries: vi.fn(), deleteEntry: remove }));
 const entry = { id: "test-card", date: "2026-11-10", region: "head" as const, intensity: 3, kind: "body" as const, notes: "Test note", factors: [], createdAt: 1 };
 beforeEach(() => {
-  remove.mockClear();
+  remove.mockResolvedValue(true); remove.mockClear();
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   HTMLDialogElement.prototype.close = function () { this.open = false; };
 });
@@ -25,6 +25,6 @@ describe("Card deletion confirmation", () => {
   });
   it("deletes only the edited card after confirmation", () => {
     openDelete(); fireEvent.click(screen.getByRole("button", { name: "Yes, delete this card" }));
-    expect(remove).toHaveBeenCalledExactlyOnceWith("test-card");
+    expect(remove).toHaveBeenCalledExactlyOnceWith(entry);
   });
 });

@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { useZodiac, setZodiac } from "@/lib/astro";
 import { useI18n } from "@/lib/i18n";
 import { exportEntries, importEntries } from "@/lib/entries";
 import { journalSnapshot, restoreJournal } from "@/lib/journal";
-import { Languages, Settings, Download, Save, Music, Sparkles, Upload, Notebook, BookOpen, Pencil, PersonStanding, Brain, MoonStar } from "lucide-react";
+import { Languages, Settings, Download, Save, Music, Sparkles, Upload, Notebook, BookOpen, Pencil } from "lucide-react";
 import { SkySwatches, useSky } from "@/components/SkyToggle";
 import { setSoundOn, setSoundVolume, useSound } from "@/lib/soundbowls";
 import { Button } from "@/components/ui/button";
@@ -132,66 +132,32 @@ export function SettingsMenu({ tone = "onDark" }: { tone?: "onDark" | "onLight" 
   );
 }
 
-/** The "New entry" chooser: a bottom-sheet style menu where the user picks
- *  body, mind, or spirit. Each option deep-links with ?new=1, which opens the
- *  matching composer on the destination page. */
-function NewEntrySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useI18n();
-  if (!open) return null;
-  const opts = [
-    { to: "/body", icon: <PersonStanding className="size-5" aria-hidden="true" />, label: t.newBody },
-    { to: "/diary", icon: <Brain className="size-5" aria-hidden="true" />, label: t.newMind },
-    { to: "/spirit", icon: <MoonStar className="size-5" aria-hidden="true" />, label: t.newSpirit },
-  ] as const;
-  return (
-    <div className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px]" onClick={onClose} role="dialog" aria-modal="true" aria-label={t.navNewEntry}>
-      <div className="paper-card absolute inset-x-3 bottom-3 mx-auto max-w-md p-3 shadow-2xl sm:bottom-8" onClick={(e) => e.stopPropagation()}>
-        <p className="text-center font-display text-base font-bold text-ink">{t.chooseDiary}</p>
-        <div className="mt-2 flex flex-col gap-1">
-          {opts.map((o) => (
-            <Link key={o.to} to={o.to} onClick={onClose}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-ink transition hover:bg-muted">
-              {o.icon}
-              <span className="text-base">{o.label}</span>
-            </Link>
-          ))}
-        </div>
-        <button type="button" className="btn-ghost mt-2 w-full" onClick={onClose}>{t.cancel}</button>
-      </div>
-    </div>
-  );
-}
-
 export function AppHeader() {
   const { t } = useI18n();
-  const [sheetOpen, setSheetOpen] = useState(false);
 
   /** One shared navigation for every breakpoint: a fixed frosted bottom bar
    *  (the former mobile bottom nav), matching on desktop and phone alike. */
   return (
-    <>
-      <nav aria-label={t.mainNav} className="bottom-nav">
-        <div className="bottom-nav-inner">
-          <Link to="/" activeOptions={{ exact: true }} className="bottom-nav-item"
-            activeProps={{ "aria-current": "page", className: "nav-active" }}>
-            <Notebook className="size-5" aria-hidden="true" />
-            <span>{t.navJournal}</span>
-          </Link>
-          <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
-            <EightStar size={22} />
-            <span>{t.patternsTitle}</span>
-          </Link>
-          <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
-            <BookOpen className="size-5" aria-hidden="true" />
-            <span>{t.navEntries}</span>
-          </Link>
-          <button type="button" className="bottom-nav-item" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>
-            <Pencil className="size-5" aria-hidden="true" />
-            <span>{t.navNewEntry}</span>
-          </button>
-        </div>
-      </nav>
-      <NewEntrySheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
-    </>
+    <nav aria-label={t.mainNav} className="bottom-nav">
+      <div className="bottom-nav-inner">
+        <Link to="/" activeOptions={{ exact: true }} className="bottom-nav-item"
+          activeProps={{ "aria-current": "page", className: "nav-active" }}>
+          <Notebook className="size-5" aria-hidden="true" />
+          <span>{t.navJournal}</span>
+        </Link>
+        <Link to="/insights" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
+          <EightStar size={22} />
+          <span>{t.patternsTitle}</span>
+        </Link>
+        <Link to="/log" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
+          <BookOpen className="size-5" aria-hidden="true" />
+          <span>{t.navEntries}</span>
+        </Link>
+        <Link to="/new-entry" className="bottom-nav-item" activeProps={{ "aria-current": "page", className: "nav-active" }}>
+          <Pencil className="size-5" aria-hidden="true" />
+          <span>{t.navNewEntry}</span>
+        </Link>
+      </div>
+    </nav>
   );
 }

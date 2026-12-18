@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { BodyMap } from "@/components/BodyMap";
+import { useState } from "react";
+import { BodyAreaPicker } from "@/components/BodyAreaPicker";
 import { EntryDialog } from "@/components/EntryDialog";
 import { EntryCard } from "@/components/EntryCard";
 import { sortByDate, useEntries, type Entry } from "@/lib/entries";
-import { REGIONS, type RegionId } from "@/lib/regions";
+import { type RegionId } from "@/lib/regions";
 import { useI18n } from "@/lib/i18n";
 import { showStatus } from "@/lib/status";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/body")({
   head: () => ({
@@ -35,24 +34,12 @@ function Index() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
       <div className="mx-auto flex max-w-2xl flex-col gap-20 text-center">
-        <section aria-labelledby="feel">
-          <h1 id="feel" className="text-center font-display text-3xl sm:text-4xl">{t.howFeel}</h1>
-          <p className="mt-3 text-center text-base text-ink-muted">{t.tapHint}</p>
-          <div className="paper-card mt-5 p-5 sm:p-7">
-            <div className="body-map-frame">
-              {/* The silhouette stays tappable; the chakra tracking lives on Insights now. */}
-              <BodyMap onPick={(rs) => { const first = rs[0]; if (!first) return; setEditing(null); setPicked(rs); setRegion(first); }} />
-            </div>
-            <details className="mt-5">
-              <summary className="btn-subtle inline-flex cursor-pointer text-sm">{t.orChoose}</summary>
-              <ul className="mt-3 grid grid-cols-2 gap-2 text-left sm:grid-cols-3">
-                {REGIONS.map((r) => (
-                  <li key={r.id}><Button type="button" variant="outline" className="chip chip-body w-full capitalize" onClick={() => { setEditing(null); setPicked([r.id]); setRegion(r.id); }}>{t.regions[r.id]}</Button></li>
-                ))}
-              </ul>
-            </details>
-          </div>
-        </section>
+        <BodyAreaPicker onPick={(regions) => {
+          if (!regions[0]) return;
+          setEditing(null);
+          setPicked(regions);
+          setRegion(regions[0]);
+        }} />
         <section aria-labelledby="log">
           <h2 id="log" className="text-center font-display text-3xl">{t.bodyRecent}</h2>
           {sorted.length === 0 ? <p className="mt-4 text-center">{t.noEntries}</p> : (

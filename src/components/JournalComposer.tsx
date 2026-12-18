@@ -40,16 +40,17 @@ const MAX_SYMBOLS = 12;
 /** The diary entry flow: a create button, then the matching form (a date step
  *  is reachable from the form). The kind is fixed per page — daily on Mind,
  *  dreams on Spirit. */
-export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus }: { moodKind?: JournalKind; editing: JournalEntry | null; onClear: () => void; onStatus: (msg: string) => void }) {
+export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus, startOpen = false }: { moodKind?: JournalKind; editing?: JournalEntry | null | undefined; startOpen?: boolean; onClear?: () => void; onStatus: (msg: string) => void }) {
   const { t, locale } = useI18n();
   const zodiac = useZodiac();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<Mode>("idle");
+  const [mode, setMode] = useState<Mode>(startOpen ? "form" : "idle");
   const [kind, setKind] = useState<JournalKind>(moodKind);
   const [editId, setEditId] = useState<string | undefined>();
   const [date, setDate] = useState(today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
+  const photoRequest = useRef(0);
   const [image, setImage] = useState<string | undefined>();
   const [symbols, setSymbols] = useState<string[]>([""]);
   const [dreamTypes, setDreamTypes] = useState<DreamType[]>([]);
@@ -58,6 +59,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
   const entryAstro = astroFor(new Date(date + "T12:00"), zodiac);
 
   const load = (j: JournalEntry) => {
+    photoRequest.current++;
     setEditId(j.id); setDate(j.date); setTitle(j.title ?? ""); setText(j.text);
     setImage(j.image);
     setKind(j.kind === "dream" ? "dream" : moodKind);
@@ -73,17 +75,18 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
     const opened = prevMode.current === "idle" && mode !== "idle";
     prevMode.current = mode;
     const el = rootRef.current;
-    if (el && (opened || editing)) {
+    if (!startOpen && el && (opened || editing)) {
       const r = el.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "start" });
     }
-  }, [mode, editing]);
+  }, [mode, editing, startOpen]);
 
   const reset = () => {
-    setMode("idle"); setKind(moodKind); setEditId(undefined); setDate(today()); setTitle(""); setText("");
+    photoRequest.current++;
+    setMode(startOpen ? "form" : "idle"); setKind(moodKind); setEditId(undefined); setDate(today()); setTitle(""); setText("");
     setImage(undefined); setSymbols([""]); setDreamTypes([]); setError(""); setConfirmDel(false);
   };
-  const cancel = () => { reset(); onClear(); };
+  const cancel = () => { reset(); onClear?.(); };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,7 +95,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
       if (!dreamTypes.length) { setError(t.jDreamTypeRequired); return; }
       saveJournal({ id: editId, date, kind, title: title.trim().slice(0, 120), text: text.trim().slice(0, 5000), gratitude: [], moods: [], dreamTypes, symbols: symbols.map((s) => s.trim().slice(0, 80)).filter(Boolean) });
       onStatus(t.statusSaved(t.typeDream));
-      reset(); onClear();
+      reset(); onClear?.();
       return;
     }
     // Gratitude and feelings are their own daily cards — entries carry only
@@ -105,13 +108,13 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
         moods: editing?.moods ?? [], image,
       });
       onStatus(t.statusSaved(t.typeReflection));
-      reset(); onClear();
+      reset(); onClear?.();
       return;
     }
     if (!text.trim() && !title.trim()) { setError(t.jRequired); return; }
     saveJournal({ date, kind, title: title.trim().slice(0, 120), text: text.trim().slice(0, 5000), gratitude: [], moods: [], image });
     onStatus(t.statusSaved(t.typeReflection));
-    reset(); onClear();
+    reset(); onClear?.();
   };
 
   const actionsBlock = (
@@ -126,7 +129,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
           <p>{t.deleteConfirm}</p>
           <div className="mt-3 flex gap-3">
             <button type="button" autoFocus className="btn-ghost flex-1" onClick={() => setConfirmDel(false)}>{t.deleteCancel}</button>
-            <button type="button" className="btn-primary flex-1" onClick={() => { deleteJournal(editId); setConfirmDel(false); onStatus(t.statusDeleted(kind === "dream" ? t.typeDream : t.typeReflection)); reset(); onClear(); }}>{t.deleteYes}</button>
+            <button type="button" className="btn-primary flex-1" onClick={() => { deleteJournal(editId); setConfirmDel(false); onStatus(t.statusDeleted(kind === "dream" ? t.typeDream : t.typeReflection)); reset(); onClear?.(); }}>{t.deleteYes}</button>
           </div>
         </div>
       )}
@@ -174,7 +177,15 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
                 </label>
                 <div className="field">
                   <label htmlFor="j-img">{t.photo}</label>
-                  <input id="j-img" type="file" accept="image/*" className="input py-3" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setImage(await shrink(f)); e.target.value = ""; }} />
+                  <input id="j-img" type="file" accept="image/*" className="input py-3" onChange={async (e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
+                    input.value = "";
+                    if (!file) return;
+                    const request = ++photoRequest.current;
+                    const prepared = await shrink(file);
+                    if (request === photoRequest.current) setImage(prepared);
+                  }} />
                   {image && <div className="mt-2 flex items-end gap-3"><img src={image} alt={t.photo} className="h-28 rounded-md object-cover" /><button type="button" className="btn-ghost" onClick={() => setImage(undefined)}>{t.removePhoto}</button></div>}
                 </div>
                 <div className="field">
@@ -241,7 +252,7 @@ export function JournalComposer({ moodKind = "daily", editing, onClear, onStatus
               <p>{t.deleteConfirm}</p>
               <div className="mt-3 flex gap-3">
                 <button type="button" autoFocus className="btn-ghost flex-1" onClick={() => setConfirmDel(false)}>{t.deleteCancel}</button>
-                <button type="button" className="btn-primary flex-1" onClick={() => { deleteJournal(editId); setConfirmDel(false); onStatus(t.statusDeleted(kind === "dream" ? t.typeDream : t.typeReflection)); reset(); onClear(); }}>{t.deleteYes}</button>
+                <button type="button" className="btn-primary flex-1" onClick={() => { deleteJournal(editId); setConfirmDel(false); onStatus(t.statusDeleted(kind === "dream" ? t.typeDream : t.typeReflection)); reset(); onClear?.(); }}>{t.deleteYes}</button>
               </div>
             </div>
           )}

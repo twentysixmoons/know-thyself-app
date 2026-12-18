@@ -5,7 +5,7 @@ import { REGIONS, type RegionId } from "@/lib/regions";
 import { suggestions } from "@/lib/suggest";
 import { tickSugg, dismissSugg } from "@/lib/sugg-queue";
 import { useI18n } from "@/lib/i18n";
-import { mindBody, useJournal, dreamShade, DREAM_TYPES, MOOD_COLORS, MOOD_NEUTRAL } from "@/lib/journal";
+import { mindBody, useJournal, type JournalEntry, dreamShade, DREAM_TYPES, MOOD_COLORS, MOOD_NEUTRAL } from "@/lib/journal";
 import { practiceColor } from "@/lib/practices";
 import { astroFor, SIGN_GLYPH, nextMoonEvent, nextSunSign, useZodiac } from "@/lib/astro";
 import { MoonGlyph, SunGlyph } from "@/components/AppHeader";
@@ -35,9 +35,31 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
 }
 
 function Insights() {
-  const { t, locale } = useI18n();
+  const [unlocked, setUnlocked] = useState(false);
+  return unlocked ? <PersonalInsights /> : <DemoInsights onUnlock={() => setUnlocked(true)} />;
+}
+
+function DemoInsights({ onUnlock }: { onUnlock: () => void }) {
+  const [{ entries, journal }] = useState(makeDemoData);
+  return <InsightsContent entries={entries} journal={journal} onUnlock={onUnlock} />;
+}
+
+function PersonalInsights() {
   const entries = useEntries();
-  
+  const journal = useJournal();
+  return <InsightsContent entries={entries} journal={journal} />;
+}
+
+function InsightsContent({ entries, journal, onUnlock }: {
+  entries: Entry[];
+  journal: JournalEntry[];
+  onUnlock?: () => void;
+}) {
+  const { t, locale } = useI18n();
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const isDemo = !!onUnlock;
+  const cardClass = isDemo ? "paper-card opacity-40" : "paper-card";
+
   const scores = regionScores(entries);
   // "Areas asking for attention" counts only painful entries.
   const painScores = regionScores(entries.filter((e) => (e.feeling ?? "pain") === "pain"));
@@ -47,7 +69,6 @@ function Insights() {
   const sideOf = (e: Entry) => REGIONS.find((r) => r.id === e.region)?.side;
   const left = count((e) => sideOf(e) === "L"), right = count((e) => sideOf(e) === "R");
   const sugg = suggestions(entries, painScores);
-  const journal = useJournal();
   const dreams = journal.filter((j) => j.kind === "dream");
   const practiceEntries = journal.filter((j) => j.kind === "practice");
   const practiceDays = new Set(practiceEntries.map((j) => j.date)).size;
@@ -93,32 +114,48 @@ function Insights() {
   }
 
   const zodiac = useZodiac();
-  const a = astroFor(new Date(), zodiac);
-  const m = nextMoonEvent();
+  const skyDate = isDemo ? new Date("2026-06-24T12:00:00Z") : new Date();
+  const a = astroFor(skyDate, zodiac);
+  const m = nextMoonEvent(skyDate);
   const mDays = Math.round(m.days);
-  const sunNext = nextSunSign(new Date(), zodiac);
+  const sunNext = nextSunSign(skyDate, zodiac);
   const sunDays = Math.round(sunNext.days);
   const allCards: { id: string; level: "gentle" | "care" | "doctor"; text: string }[] = [
     ...sugg.map((s) => ({ id: `${s.key}:${s.region ?? ""}`, level: s.level, text: t.sugg[s.key]?.(s.region ? t.regions[s.region] : "") ?? "" })),
     ...mbSugg.map((m) => ({ id: m, level: "care" as const, text: m })),
   ].filter((c) => c.text);
-  const allIds = allCards.map((c) => c.id);
+  const allIds = allCards.map((card) => card.id);
   const idsKey = allIds.join("|");
-  const [queue, setQueue] = useState(() => tickSugg(allIds));
-  useEffect(() => { setQueue(tickSugg(allIds)); }, [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [queue, setQueue] = useState(() => isDemo ? null : tickSugg(allIds));
   useEffect(() => {
-    const t = setInterval(() => setQueue((q) => { const after = tickSugg(allIds); return JSON.stringify(after) === JSON.stringify(q) ? q : after; }), 30000);
-    return () => clearInterval(t);
-  }, [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dismiss = (id: string) => setQueue(dismissSugg(id));
-  const visible = queue.active.map((id) => allCards.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c);
+    if (isDemo) return;
+    setQueue(tickSugg(allIds));
+    const timer = setInterval(() => setQueue((q) => {
+      const next = tickSugg(allIds);
+      return JSON.stringify(q) === JSON.stringify(next) ? q : next;
+    }), 30000);
+    return () => clearInterval(timer);
+  }, [idsKey, isDemo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dismiss = (id: string) => {
+    if (isDemo) setDismissed((ids) => [...ids, id]);
+    else setQueue(dismissSugg(id));
+  };
+  const visible = isDemo
+    ? allCards.filter(({ id }) => !dismissed.includes(id))
+    : (queue?.active ?? []).flatMap((id) => allCards.filter((card) => card.id === id));
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
       <h1 id="insights" className="scroll-mt-6 text-center font-display text-3xl sm:text-5xl">{t.patternsTitle}</h1>
       <p className="mx-auto mt-2 max-w-2xl text-center text-lg text-ink-muted">{t.patternsIntro}</p>
+      {onUnlock && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <p className="text-sm text-ink-muted">{t.insightsPreview}</p>
+          <button type="button" className="btn-primary" onClick={onUnlock}>{t.insightsUnlock}</button>
+        </div>
+      )}
 
-      <section aria-labelledby="mn sn" className="paper-card mt-8 p-5 text-center">
+      <section aria-labelledby="mn sn" className={`${cardClass} mt-8 p-5 text-center`}>
         {/* One shared grid: every row's height is shared by both columns, so a
             wrapped line on one side can't push that side's other rows out of
             alignment (the desktop columns and the phone grid stay matched).
@@ -144,7 +181,7 @@ function Insights() {
         </div>
       </section>
 
-      <section aria-labelledby="sg" className="paper-card mt-8 p-5 pb-7 text-center">
+      <section aria-labelledby="sg" className={`${cardClass} mt-8 p-5 pb-7 text-center`}>
         <h2 id="sg" className="text-center font-display text-2xl">{t.suggestionsTitle}</h2>
         {visible.length === 0 ? (
           <p className="mt-3 p-2 text-center">
@@ -164,7 +201,7 @@ function Insights() {
         )}
       </section>
 
-      <section aria-labelledby="mood" className="paper-card mt-8 p-5 text-center">
+      <section aria-labelledby="mood" className={`${cardClass} mt-8 p-5 text-center`}>
         <h2 id="mood" className="text-center font-display text-2xl">{t.moodLogTitle}</h2>
         {moodTop.length === 0 ? (
           <>
@@ -194,7 +231,7 @@ function Insights() {
         )}
       </section>
 
-      <section aria-labelledby="pr" className="paper-card mt-8 p-5">
+      <section aria-labelledby="pr" className={`${cardClass} mt-8 p-5`}>
         <h2 id="pr" className="text-center font-display text-2xl">{t.practiceStatsTitle}</h2>
         {practiceTop.length === 0 ? (
           <>
@@ -218,7 +255,7 @@ function Insights() {
         )}
       </section>
 
-      <section aria-labelledby="dst" className="paper-card mt-8 p-5">
+      <section aria-labelledby="dst" className={`${cardClass} mt-8 p-5`}>
         <h2 id="dst" className="text-center font-display text-2xl">{t.dreamStatsTitle}</h2>
         {dreams.length === 0 ? (
           <>
@@ -253,7 +290,7 @@ function Insights() {
         )}
       </section>
 
-      <section aria-labelledby="at" className="paper-card mt-8 p-5">
+      <section aria-labelledby="at" className={`${cardClass} mt-8 p-5`}>
         <h2 id="at" className="text-center font-display text-2xl">{t.activatedAreas}</h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-ink-muted">{t.activatedHint}</p>
         {top.length > 0 && (left > 0 || right > 0) && (
@@ -287,6 +324,52 @@ function Insights() {
           )}
         </p>
       </section>
+      <footer className="mt-8 px-5 text-center text-white">
+        <h2 className="font-display text-xl">{t.creatorsHello}</h2>
+        <p className="mt-3">
+          {t.creatorsVic(<a href="https://fulsomeswitch.com/" className="underline underline-offset-2">Vic</a>)}
+        </p>
+        <p className="mt-1">
+          {t.creatorsDiana(<a href="https://neumoire.com/" className="underline underline-offset-2">Neumoire</a>)}
+        </p>
+      </footer>
     </div>
   );
+}
+
+
+function makeDemoData() {
+  const stamp = (daysAgo: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    return { date: date.toISOString().slice(0, 10), createdAt: date.getTime() };
+  };
+  const bodySamples = [
+    [1, "upperBack", 4], [2, "neck", 3], [3, "upperBack", 3],
+    [5, "head", 2], [6, "shoulderL", 3], [9, "neck", 2],
+  ] as const;
+  const entries: Entry[] = bodySamples.map(([day, region, intensity]) => ({
+    ...stamp(day), id: `demo-body-${day}`, kind: "body", region, intensity, notes: "", factors: [],
+  }));
+  const journalSamples: (Omit<JournalEntry, "id" | "date" | "createdAt" | "text" | "gratitude" | "moods"> & {
+    day: number;
+    moods?: JournalEntry["moods"];
+  })[] = [
+    { day: 1, kind: "feelings", moods: ["anxious", "numb"] },
+    { day: 2, kind: "feelings", moods: ["calm"] },
+    { day: 3, kind: "feelings", moods: ["anxious"] },
+    { day: 5, kind: "feelings", moods: ["calm", "happy"] },
+    { day: 6, kind: "feelings", moods: ["calm", "grateful"] },
+    { day: 1, kind: "dream", dreamTypes: ["lucid"] },
+    { day: 4, kind: "dream", dreamTypes: ["standard"] },
+    { day: 7, kind: "dream", dreamTypes: ["vivid"] },
+    { day: 8, kind: "dream", dreamTypes: ["standard"] },
+    { day: 2, kind: "practice", practices: ["meditation", "journaling"] },
+    { day: 4, kind: "practice", practices: ["meditation"] },
+    { day: 8, kind: "practice", practices: ["yoga"] },
+  ];
+  const journal: JournalEntry[] = journalSamples.map(({ day, moods = [], ...sample }, index) => ({
+    ...sample, ...stamp(day), id: `demo-journal-${index}`, text: "", gratitude: [], moods,
+  }));
+  return { entries, journal };
 }

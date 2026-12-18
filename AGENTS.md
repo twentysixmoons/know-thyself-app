@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- The whole app is gated behind sign-in (AuthGate in `__root.tsx`; only /auth and /reset-password are open). Diary entries live in `src/lib/entries.ts` in the Lovable Cloud `entries` table with per-user RLS + realtime; components never call the database directly.
+- The diary works without sign-in. Keep entries local to this browser profile through `src/lib/entries.ts` (Body) and `src/lib/journal.ts` (Mind and Spirit). Do not send diary data to a cloud database.
 - All UI text goes through `src/lib/i18n.tsx` (en + es-MX); never hardcode user-facing strings in components.
 - Sun/moon signs are sidereal (Lahiri ayanamsa) computed locally in `src/lib/astro.ts`; no external astrology API.
 - Body-map anatomy uses reference-traced vector contours in `src/lib/body-outline.ts`, transformed into the shared 200×460 region coordinate space to keep tap targets and chakra glows aligned.

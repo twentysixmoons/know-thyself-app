@@ -44,41 +44,87 @@ function seed(): Entry[] {
   ];
   return s.map((e, i) => ({ ...e, id: `seed-${i}`, createdAt: Date.now() - i }));
 }
-function readLocal(): Entry[] {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) cache = JSON.parse(raw);
-    else {
-      const old = localStorage.getItem(OLD_KEY);
-      cache = old ? (JSON.parse(old) as Entry[]).map((e) => ({ ...e, intensity: toFive(e.intensity) })) : [];
-      localStorage.setItem(KEY, JSON.stringify(cache));
-    }
-  } catch { cache = []; }
-  return cache!;
+// Always read the current collection inside a write. A failed read must never
+// turn an inaccessible or damaged diary into an empty replacement collection.
+function loadEntries(): Entry[] {
+  const raw = localStorage.getItem(KEY);
+  if (raw !== null) {
+    const entries: unknown = JSON.parse(raw);
+    if (!Array.isArray(entries)) throw new Error("Invalid diary");
+    return entries;
+  }
+  const old = localStorage.getItem(OLD_KEY);
+  return old ? (JSON.parse(old) as Entry[]).map((e) => ({ ...e, intensity: toFive(e.intensity) })) : [];
 }
-function writeLocal(next: Entry[]) {
-  cache = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full */ }
+
+function readLocal(): Entry[] {
+  if (!cache) {
+    try { cache = loadEntries(); } catch { cache = EMPTY; }
+  }
+  return cache;
+}
+
+function refresh(event: StorageEvent) {
+  if (event.key !== null && event.key !== KEY && event.key !== OLD_KEY) return;
+  cache = null;
   emit();
 }
 
-export function useEntries() {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, readLocal, () => EMPTY);
+function subscribe(listener: () => void) {
+  if (!listeners.size) {
+    cache = null;
+    window.addEventListener("storage", refresh);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) window.removeEventListener("storage", refresh);
+  };
 }
 
-export function saveEntry(e: Omit<Entry, "id" | "createdAt"> & { id?: string | undefined }) {
-  const list = readLocal();
-  if (e.id) {
-    const updated = { ...list.find((x) => x.id === e.id)!, ...e } as Entry;
-    writeLocal(list.map((x) => (x.id === e.id ? updated : x)));
-  } else {
-    const n = { ...e, id: crypto.randomUUID(), createdAt: Date.now() } as Entry;
-    writeLocal([n, ...list]);
-  }
+export function useEntries() {
+  return useSyncExternalStore(subscribe, readLocal, () => EMPTY);
 }
-export function deleteEntry(id: string) { writeLocal(readLocal().filter((x) => x.id !== id)); }
-export function clearEntries() { writeLocal([]); }
+
+// A single replacement makes multi-area saves all-or-nothing, even at quota.
+async function changeEntries(change: (current: Entry[]) => Entry[] | null) {
+  const commit = () => {
+    const current = loadEntries();
+    const next = change(current);
+    if (next) localStorage.setItem(KEY, JSON.stringify(next));
+    cache = next ?? current;
+    emit();
+    return next !== null;
+  };
+  return navigator.locks ? navigator.locks.request(KEY, commit) : commit();
+}
+
+type Draft = Omit<Entry, "id" | "createdAt">;
+
+function unchanged(list: Entry[], original: Entry) {
+  return JSON.stringify(list.find((item) => item.id === original.id)) === JSON.stringify(original);
+}
+
+export function saveEntries(drafts: Draft[], original?: Entry | null) {
+  return changeEntries((list) => {
+    if (original && !unchanged(list, original)) return null;
+    const additions: Entry[] = [];
+    for (const [index, draft] of drafts.entries()) {
+      if (index === 0 && original) {
+        list = list.map((item) => item.id === original.id ? { ...item, ...draft } : item);
+      } else {
+        additions.unshift({ ...draft, id: crypto.randomUUID(), createdAt: Date.now() });
+      }
+    }
+    return [...additions, ...list];
+  });
+}
+
+export function deleteEntry(original: Entry) {
+  return changeEntries((list) => unchanged(list, original) ? list.filter((x) => x.id !== original.id) : null);
+}
+
+export function clearEntries() { return changeEntries(() => []); }
 
 /** Recency-weighted attention score per region: each entry adds intensity/5, fading over ~30 days. */
 export function regionScores(entries: Entry[], now = new Date()) {
@@ -108,10 +154,12 @@ export async function importEntries(file: File, restoreJournal?: (items: unknown
   if (!Array.isArray(data)) throw new Error("bad");
   const mind = !Array.isArray(raw) && Array.isArray(raw?.journal) && restoreJournal ? restoreJournal(raw.journal) : 0;
   const ok = data.filter((x) => x && typeof x.id === "string" && typeof x.date === "string" && typeof x.region === "string");
-  const byId = new Map(readLocal().map((x) => [x.id, x]));
   const uuid = /^[0-9a-f-]{36}$/i;
   const items = (ok as Entry[]).map((x) => (uuid.test(x.id) ? x : { ...x, id: crypto.randomUUID() }));
-  items.forEach((x) => byId.set(x.id, x));
-  writeLocal([...byId.values()]);
+  await changeEntries((current) => {
+    const byId = new Map(current.map((x) => [x.id, x]));
+    items.forEach((x) => byId.set(x.id, x));
+    return [...byId.values()];
+  });
   return ok.length + mind;
 }

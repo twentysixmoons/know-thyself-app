@@ -8,7 +8,25 @@ import { AstroLine } from "@/components/AstroLine";
 export function EntryCard({ e, onEdit, onStatus, icon }: { e: Entry; onEdit?: () => void; onStatus?: (msg: string) => void; icon?: ReactNode }) {
   const { t, locale } = useI18n();
   const d = new Date(e.date + "T12:00");
-  const [confirming, setConfirming] = useState(false);
+  const [target, setTarget] = useState<Entry | null>(null);
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const remove = async () => {
+    if (!target || deleting) return;
+    setDeleting(true);
+    try {
+      if (!await deleteEntry(target)) {
+        setError(t.entryChanged);
+        return;
+      }
+    } catch {
+      setError(t.storageFailed);
+      return;
+    } finally {
+      setDeleting(false);
+    }
+    onStatus?.(t.statusDeleted(t.typeBodyEntry));
+  };
   return (
     <article className="paper-card flex gap-4 p-4">
       {e.image && <img src={e.image} alt={`${t.photo}: ${t.regions[e.region]}`} className="h-20 w-20 shrink-0 rounded-md object-cover" />}
@@ -22,14 +40,15 @@ export function EntryCard({ e, onEdit, onStatus, icon }: { e: Entry; onEdit?: ()
         {e.factors.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{e.factors.map((f) => <span key={f} className="chip chip-sm chip-neutral">{t.factorNames[f]}</span>)}</p>}
         <p className="mt-4 flex gap-4 text-sm text-ink-muted">
           {onEdit && <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={onEdit}>{t.edit}</button>}
-          <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={() => setConfirming(true)}>{t.del}</button>
+          <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={() => { setTarget(e); setError(""); }}>{t.del}</button>
         </p>
-        {confirming && (
+        {target && (
           <div role="alertdialog" aria-label={t.deleteConfirm} className="confirm-warning mt-3">
             <p>{t.deleteConfirm}</p>
+            {error && <p role="alert">{error}</p>}
             <div className="mt-3 flex gap-3">
-              <button type="button" autoFocus className="btn-ghost flex-1" onClick={() => setConfirming(false)}>{t.deleteCancel}</button>
-              <button type="button" className="btn-primary flex-1" onClick={() => { deleteEntry(e.id); onStatus?.(t.statusDeleted(t.typeBodyEntry)); }}>{t.deleteYes}</button>
+              <button type="button" autoFocus className="btn-ghost flex-1" disabled={deleting} onClick={() => setTarget(null)}>{t.deleteCancel}</button>
+              <button type="button" className="btn-primary flex-1" disabled={deleting} onClick={remove}>{t.deleteYes}</button>
             </div>
           </div>
         )}

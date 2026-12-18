@@ -3,7 +3,7 @@
 Know Thyself is a static single-page app built with TanStack Start
 (file-based routing on React + Vite). There is no server: after the initial
 HTML loads, everything runs in the browser and reads/writes the device's
-`localStorage` (plus optional Lovable Cloud sync when signed in).
+`localStorage`.
 
 ```
 ├── public/                  # static assets copied verbatim into the build
@@ -142,10 +142,8 @@ Insights → Entries → New Entry** (New Entry opens the diary-chooser sheet).
 
 All data lives in the browser (`localStorage`) via tiny
 `useSyncExternalStore` stores — no global state library. Keys and data shapes
-are documented in [`data-formats.md`](data-formats.md). Optional cloud sync
-(when signed in through Lovable Cloud) mirrors the same records per user;
-components never touch the database directly — always through
-`entries.ts` / `journal.ts`.
+are documented in [`data-formats.md`](data-formats.md). Components access
+the local diary through `entries.ts` and `journal.ts`.
 
 ## Tests (`src/test/`)
 

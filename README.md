@@ -114,6 +114,5 @@ This project was originally scaffolded with [Lovable](https://lovable.dev).
 The Lovable editor remains connected to `main`: changes pushed to `main` sync
 back into the editor, and schema/migration changes flow the other way.
 
-Database note: when signed in, notes sync through Lovable Cloud; the app
-itself never talks to the database directly — all access goes through
-`src/lib/entries.ts` and `src/lib/journal.ts`.
+Diary entries stay in the current browser profile. Body entries use
+`src/lib/entries.ts`, and Mind and Spirit entries use `src/lib/journal.ts`.

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CloudRain, Sun } from "lucide-react";
-import { FACTOR_GROUPS, saveEntry, deleteEntry, type Entry, type Factor, type Feeling } from "@/lib/entries";
+import { FACTOR_GROUPS, saveEntries, deleteEntry, type Entry, type Factor, type Feeling } from "@/lib/entries";
 import { REGIONS, type RegionId } from "@/lib/regions";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -8,22 +8,40 @@ import { Button } from "@/components/ui/button";
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const STEPS = 5;
 
+function validDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value > today()) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 async function shrink(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
-  const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-  const scale = Math.min(1, 640 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas"); c.width = img.width * scale; c.height = img.height * scale;
-  c.getContext("2d")!.drawImage(img, 0, 0); URL.revokeObjectURL(url);
-  return c.toDataURL("image/jpeg", 0.72);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const source = new Image();
+      source.onload = () => resolve(source);
+      source.onerror = reject;
+      source.src = url;
+    });
+    const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.72);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /** Body-entry wizard: where & when → pain or pleasure → intensity → what you
  *  feel → anything else. One focused step per screen instead of one long form. */
-export function EntryDialog({ region, regions, editing, history, onClose, onSaved }: {
-  region: RegionId | null; regions?: RegionId[]; editing?: Entry | null; history: Entry[]; onClose: () => void; onSaved: (msg: string) => void;
+export function EntryDialog({ region, regions, editing, history, onClose, onSaved, inline = false }: {
+  region: RegionId | null; regions?: RegionId[]; editing?: Entry | null; history: Entry[]; onClose: () => void; onSaved: (msg: string) => void; inline?: boolean;
 }) {
   const { t, locale } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const id = useId();
   const [step, setStep] = useState(0);
   const [date, setDate] = useState(today());
@@ -33,6 +51,10 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
   const [notes, setNotes] = useState("");
   const [factors, setFactors] = useState<Factor[]>([]);
   const [image, setImage] = useState<string | undefined>();
+  const photoRequest = useRef(0);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [photoState, setPhotoState] = useState<"idle" | "busy" | "failed">("idle");
+  const [writing, setWriting] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [parts, setParts] = useState<RegionId[]>(["head"]);
@@ -41,31 +63,88 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
   const open = region !== null;
 
   useEffect(() => {
-    const d = ref.current; if (!d) return;
+    const d = ref.current;
     setConfirmDelete(false);
+    setPhotoState("idle");
     if (open) {
       setStep(0);
       setDate(editing?.date ?? today()); setIntensity(editing?.intensity ?? 3); setFeeling(editing?.feeling ?? "pain");
       setNotes(editing?.notes ?? ""); setFactors(editing?.factors ?? []); setImage(editing?.image); setError("");
       if (region) { const init = editing ? [editing.region] : regions?.length ? regions : [region]; setParts(init); setAnchor(init); }
-      if (!d.open) d.showModal();
-    } else if (d.open) d.close();
+      if (d && !d.open) d.showModal();
+    } else if (d?.open) d.close();
+    return () => { photoRequest.current++; };
   }, [open, editing]);
 
-  if (!region) return <dialog ref={ref} className="hidden" />;
+  useEffect(() => {
+    if (inline && open) heading.current?.focus();
+  }, [inline, open]);
+
+  if (!region) return inline ? null : <dialog ref={ref} className="hidden" />;
   const area = parts.map((p) => t.regions[p]).join(", ");
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!notes.trim()) { setError(t.required); go(3); return; }
-    if (!parts.length) { setError(t.bodyPart); go(0); return; }
-    parts.forEach((p, i) => saveEntry({ id: i === 0 ? editing?.id : undefined, date, region: p, intensity, kind: "body", notes: notes.trim().slice(0, 2000), factors, image, feeling }));
-    onSaved(t.statusSaved(parts.length > 1 ? `${t.typeBodyEntry}s` : t.typeBodyEntry)); onClose();
+  const choosePhoto = async (file: File) => {
+    const request = ++photoRequest.current;
+    setPhotoState("busy");
+    try {
+      const prepared = await shrink(file);
+      if (request !== photoRequest.current) return;
+      setImage(prepared);
+      setPhotoState("idle");
+    } catch {
+      if (request !== photoRequest.current) return;
+      if (fileInput.current) fileInput.current.value = "";
+      setPhotoState("failed");
+    }
+  };
+
+  const validate = (target: number) => {
+    if (target > 0 && !validDate(date)) {
+      setStep(0);
+      setError(t.invalidDate);
+      return false;
+    }
+    if (target > 0 && !parts.length) {
+      setStep(0);
+      setError(t.chooseArea);
+      return false;
+    }
+    if (target > 3 && !notes.trim()) {
+      setStep(3);
+      setError(t.required);
+      return false;
+    }
+    setError("");
+    return true;
   };
   const go = (n: number) => {
-    setError("");
-    if (n > 0 && !parts.length) { setError(t.bodyPart); setStep(0); return; }
-    if (n > 3 && !notes.trim()) { setError(t.required); setStep(3); return; }
-    setStep(n);
+    if (validate(n)) setStep(n);
+  };
+  const persist = async (write: () => Promise<boolean>, message: string) => {
+    if (writing) return;
+    setWriting(true);
+    try {
+      if (!await write()) {
+        setError(t.entryChanged);
+        return;
+      }
+    } catch {
+      setError(t.storageFailed);
+      return;
+    } finally {
+      setWriting(false);
+    }
+    onSaved(message);
+    onClose();
+  };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step !== STEPS - 1 || photoState === "busy" || !validate(step)) return;
+    const drafts = parts.map((region) => ({
+      date, region, intensity, kind: "body" as const,
+      notes: notes.trim().slice(0, 2000), factors, image, feeling,
+    }));
+    void persist(() => saveEntries(drafts, editing),
+      parts.length > 1 ? t.savedMany(parts.length) : t.statusSaved(t.typeBodyEntry));
   };
   const anchorPts = REGIONS.filter((r) => anchor.includes(r.id));
   const dist = (r: (typeof REGIONS)[number]) => anchor.includes(r.id) ? -1 : Math.min(...anchorPts.map((a) => (a.x - r.x) ** 2 + (a.y - r.y) ** 2), Infinity);
@@ -82,28 +161,26 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
       {step > 0 && <button type="button" className="btn-ghost" onClick={() => go(step - 1)}>{t.jBack}</button>}
       {step < STEPS - 1
         ? <button type="button" className="btn-primary flex-1" onClick={() => go(step + 1)}>{t.next}</button>
-        : <button type="submit" className="btn-primary flex-1">{editing ? t.update : t.save}</button>}
+        : <button type="submit" disabled={photoState === "busy" || writing} className="btn-primary flex-1">{editing ? t.update : t.save}</button>}
       <button type="button" className="btn-ghost" onClick={onClose}>{t.deleteCancel}</button>
-      {editing && step === STEPS - 1 && <Button type="button" variant="outline" className="btn-ghost" onClick={() => setConfirmDelete(true)}>{t.del}</Button>}
+      {editing && step === STEPS - 1 && <Button type="button" variant="outline" className="btn-ghost" onClick={() => { setError(""); setConfirmDelete(true); }}>{t.del}</Button>}
     </div>
   );
 
-  return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby={`${id}-t`} className="entry-dialog">
-      {confirmDelete ? (
+  const content = confirmDelete ? (
         <section role="alertdialog" aria-modal="true" aria-labelledby={`${id}-delete`} className="flex flex-col gap-6 p-5 sm:p-7">
           <h2 id={`${id}-delete`} className="font-display text-2xl">{t.deleteConfirm}</h2>
+          {error && <span role="alert" className="text-destructive">{error}</span>}
           <div className="flex flex-wrap gap-3">
-            <Button autoFocus variant="outline" className="btn-ghost" onClick={() => setConfirmDelete(false)}>{t.deleteCancel}</Button>
-            <Button className="btn-primary" onClick={() => {
-              if (!editing) return;
-              deleteEntry(editing.id); onSaved(t.statusDeleted(t.typeBodyEntry)); onClose();
+            <Button disabled={writing} autoFocus variant="outline" className="btn-ghost" onClick={() => { setError(""); setConfirmDelete(false); }}>{t.deleteCancel}</Button>
+            <Button disabled={writing} className="btn-primary" onClick={() => {
+              if (editing) void persist(() => deleteEntry(editing), t.statusDeleted(t.typeBodyEntry));
             }}>{t.deleteYes}</Button>
           </div>
         </section>
-      ) : <form onSubmit={submit} className="flex flex-col gap-5 p-5 sm:p-7">
+      ) : <form inert={writing} onSubmit={submit} className="flex flex-col gap-5 p-5 sm:p-7">
         <div className="flex items-center justify-between gap-4">
-          <h2 id={`${id}-t`} className="font-display text-xl"><span aria-hidden="true">{t.dialogTitle}…</span><span className="sr-only">{t.dialogTitle} {area}</span></h2>
+          <h2 ref={heading} tabIndex={inline ? -1 : undefined} id={`${id}-t`} className="font-display text-xl"><span aria-hidden="true">{t.dialogTitle}…</span><span className="sr-only">{t.dialogTitle} {area}</span></h2>
           <button type="button" onClick={onClose} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm text-ink-muted transition hover:bg-muted hover:text-foreground" aria-label={t.cancel}>✕</button>
         </div>
         <div className="flex justify-center gap-1.5" aria-hidden="true">
@@ -114,13 +191,13 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
           <>
             <label className="field">
               <span>{t.date}</span>
-              <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required className="input" />
+              <input type="date" value={date} max={today()} onChange={(e) => { setDate(e.target.value); setError(""); }} required className="input" />
             </label>
-            <fieldset className="field">
+            <fieldset className="field" onChange={() => setError("")}>
               <legend>{t.bodyPart}</legend>
               <div className="flex flex-wrap gap-2">
                 {(["L", "R"] as const).map((s) => { const arm = [`arm${s}`, `elbow${s}`, `forearm${s}`, `hand${s}`] as RegionId[]; return (
-                  <Button key={s} type="button" variant="outline" className="chip chip-body" aria-pressed={arm.every((r) => parts.includes(r))} onClick={() => setMany(arm)}>{s === "L" ? t.wholeArmL : t.wholeArmR}</Button>
+                  <Button key={s} type="button" variant="outline" className="chip chip-body" aria-pressed={arm.every((r) => parts.includes(r))} onClick={() => { setMany(arm); setError(""); }}>{s === "L" ? t.wholeArmL : t.wholeArmR}</Button>
                 ); })}
               </div>
               <div className="flex flex-wrap gap-2 p-1">
@@ -129,6 +206,7 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
                 ))}
               </div>
             </fieldset>
+            {error && <span role="alert" className="text-destructive">{error}</span>}
             {nav()}
           </>
         )}
@@ -198,12 +276,19 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
             </fieldset>
             <div className="field">
               <label htmlFor={`${id}-img`}>{t.photo}</label>
-              <input id={`${id}-img`} type="file" accept="image/*" className="input py-3"
-                onChange={async (e) => { const f = e.target.files?.[0]; if (f) setImage(await shrink(f)); }} />
+              <input ref={fileInput} id={`${id}-img`} type="file" accept="image/*" className="input py-3"
+                onChange={(e) => { const file = e.target.files?.[0]; if (file) void choosePhoto(file); }} />
+              {photoState === "busy" && <span role="status">{t.photoBusy}</span>}
+              {photoState === "failed" && <span role="alert" className="text-destructive">{t.photoFailed}</span>}
               {image && (
                 <div className="mt-2 flex items-end gap-3">
                   <img src={image} alt={`${t.photo}: ${area}`} className="h-28 rounded-md border border-ink/30 object-cover" />
-                  <button type="button" className="btn-ghost" onClick={() => setImage(undefined)}>{t.removePhoto}</button>
+                  <button type="button" className="btn-ghost" onClick={() => {
+                    photoRequest.current++;
+                    if (fileInput.current) fileInput.current.value = "";
+                    setPhotoState("idle");
+                    setImage(undefined);
+                  }}>{t.removePhoto}</button>
                 </div>
               )}
             </div>
@@ -221,7 +306,12 @@ export function EntryDialog({ region, regions, editing, history, onClose, onSave
             )}
           </>
         )}
-      </form>}
+      </form>;
+
+  if (inline) return <section aria-labelledby={`${id}-t`} className="paper-card">{content}</section>;
+  return (
+    <dialog ref={ref} onCancel={(e) => { if (writing) e.preventDefault(); }} onClose={onClose} aria-labelledby={`${id}-t`} className="entry-dialog">
+      {content}
     </dialog>
   );
 }
